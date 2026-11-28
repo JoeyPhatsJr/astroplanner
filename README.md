@@ -22,10 +22,12 @@ Dumbbell nights (11 Sept). Tonight itself now lives at **`/tonight`**.
 
 ### Site pages
 
-Four plain pages sit beside the homescreen: `/how-it-works` (what each score and number is built from),
-`/privacy` (what stays on your machine), `/credits` (data sources, licenses and acknowledgments) and
+Plain pages sit beside the homescreen: `/about` (why AstroPlanner exists, in the developer's words),
+`/how-it-works` (what each score and number is built from), `/privacy` (what stays on your machine),
+`/cookies` (everything stored in the browser), `/credits` (data sources, licenses and acknowledgments) and
 `/terms` (a plain-language draft, not legal advice). They share the homescreen's header and footer and
-render outside the app shell. The app's footer links to How it works and Privacy.
+render outside the app shell. Every footer, on site and app pages, has the logo and links to all of them
+(`frontend/src/components/site/links.ts`).
 
 ## Accounts
 

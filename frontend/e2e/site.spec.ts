@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { collectErrors } from "./auth";
 
 const PAGES = [
+  { path: "/about", headline: "Why I built AstroPlanner." },
   { path: "/how-it-works", headline: "Every number shows its work." },
   { path: "/privacy", headline: "Your pictures stay yours." },
   { path: "/cookies", headline: "One cookie, no trackers." },
@@ -82,14 +83,82 @@ test("the homescreen footer links to Privacy", async ({ page }) => {
   await expect(page).toHaveURL(/\/privacy$/);
 });
 
-test("the app shell footer links to How it works and Privacy", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "the shell footer is desktop only");
-  await page.goto("/settings");
-  await page.getByRole("contentinfo").getByRole("link", { name: "How it works" }).click();
-  await expect(page).toHaveURL(/\/how-it-works$/);
-  await page.goto("/settings");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
-  await expect(page).toHaveURL(/\/privacy$/);
+test("the app shell footer has the logo and links to About, How it works, Privacy and Cookies", async ({ page }) => {
+  for (const [name, url] of [
+    ["About", /\/about$/],
+    ["How it works", /\/how-it-works$/],
+    ["Privacy", /\/privacy$/],
+    ["Cookies", /\/cookies$/],
+  ] as const) {
+    await page.goto("/settings");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "AstroPlanner", exact: true })).toBeVisible();
+    await footer.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(url);
+  }
+});
+
+test("the app shell footer sits clear of the phone tab bar and fits narrow phones", async ({ page }) => {
+  for (const size of [
+    { width: 320, height: 700 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/settings");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Terms", exact: true })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `/settings at ${size.width}px`).toBeLessThanOrEqual(0);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bar = await page.getByRole("navigation", { name: "Primary" }).last().boundingBox();
+    expect(bar, "tab bar has a box").not.toBeNull();
+    // Scrolled to the end, the footer's last line ends above the tab bar's top edge.
+    const last = await footer.getByText(/^© 2026 AstroPlanner/).boundingBox();
+    expect(last!.y + last!.height, `last footer line clears the tab bar at ${size.width}px`).toBeLessThanOrEqual(bar!.y);
+    // Every footer link is a 44 px tap target on phones.
+    for (const link of await footer.getByRole("navigation").getByRole("link").all()) {
+      const box = (await link.boundingBox())!;
+      expect(box.height, `${await link.textContent()} at ${size.width}px`).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    }
+  }
+});
+
+test("the site footer links tap at 44 px on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/about");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "AstroPlanner", exact: true })).toBeVisible();
+  for (const link of await footer.getByRole("navigation").getByRole("link").all()) {
+    const box = (await link.boundingBox())!;
+    expect(box.height, `${await link.textContent()}`).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+});
+
+test("night vision turns the About pictures and the footer red", async ({ page }) => {
+  await page.goto("/about");
+  await page.evaluate(() => {
+    const k = "astroplanner.prefs.v1";
+    const p = JSON.parse(localStorage.getItem(k) ?? "{}");
+    localStorage.setItem(k, JSON.stringify({ ...p, nightVision: true }));
+  });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-vision", "night");
+  for (const frame of await page.locator(".site-about-hero .landing-hero-photo, .site-about-gallery .landing-photo").all()) {
+    expect(await frame.locator("img").evaluate((el) => getComputedStyle(el).filter)).toContain("grayscale(1)");
+    expect(await frame.evaluate((el) => getComputedStyle(el, "::after").mixBlendMode)).toBe("multiply");
+  }
+  const red = (c: string) => {
+    const [r, g, b] = c.match(/\d+/g)!.map(Number);
+    return r > 150 && g <= 90 && b <= 90;
+  };
+  const footer = page.getByRole("contentinfo");
+  const colors = await footer.locator("a, p, h2").evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+  expect(colors.length).toBeGreaterThan(5);
+  for (const c of colors) expect(red(c), `footer text ${c}`).toBe(true);
+  const logo = await footer.locator("svg circle").evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke + " " + getComputedStyle(el).fill));
+  for (const c of logo.join(" ").match(/rgb\([^)]*\)/g) ?? []) expect(red(c), `logo ${c}`).toBe(true);
 });
 
 test("opening a page from the footer starts at its top", async ({ page }) => {

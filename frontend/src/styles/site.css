@@ -235,3 +235,43 @@
 .site-doc p.site-ack { font-size: 0.875rem; color: var(--color-muted); white-space: pre-line; }
 .site-doc p a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 640px) { .site-credit { grid-template-columns: 1fr; } .site-credit-lic { text-align: left; } }
+
+/* About: the developer's own pictures, on the landing page's photo tiles (so night vision turns them red too). */
+.site-about-hero {
+  margin: 3rem 0 0;
+}
+.site-about-hero .landing-hero-photo img {
+  /* A reading page, not the homescreen: the picture is simply there, with no entrance. */
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+.site-about-hero figcaption {
+  margin-top: 0.875rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.site-about-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .site-about-gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.site-limits a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-about-honest {
+  list-style: disc;
+}
+.site-about-honest li::marker {
+  color: var(--color-muted);
+}

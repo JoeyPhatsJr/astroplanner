@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { AccountSlot } from "../account/AccountSlot";
 import { Logo } from "../layout/Logo";
-import { NAV_LINKS } from "./links";
+import { ABOUT_LINK, HEADER_LINKS } from "./links";
 import { SiteMenu } from "./SiteMenu";
 
 /** Header shared by the homescreen and the site pages. */
@@ -18,9 +18,10 @@ export function SiteHeader() {
         </Link>
         {/* Text over the blurred header is a step heavier so it stays legible as photos pass under it. */}
         <ul className="m-0 hidden list-none gap-7 p-0 text-sm font-medium text-ink-2 md:flex">
-          {NAV_LINKS.map((l) => (
-            <li key={l.to}>
-              <Link to={l.to} className="landing-press hover:text-ink">
+          {/* About joins the row from 1024 px: between 768 and 1024 px it would squeeze the row, and the footer links it. */}
+          {HEADER_LINKS.map((l) => (
+            <li key={l.to} className={l === ABOUT_LINK ? "hidden lg:block" : undefined}>
+              <Link to={l.to} className="landing-press whitespace-nowrap hover:text-ink">
                 {l.label}
               </Link>
             </li>
