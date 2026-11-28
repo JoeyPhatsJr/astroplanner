@@ -27,6 +27,25 @@ _Last updated: 2026-11-28 · Phase plan and process: see [ROADMAP.md](ROADMAP.md
   animation, no sideways scroll at 320 px while loading, reduced motion has no sheen, night vision bars are red).
 - **Exact next step:** review and merge the PR; then a dark-room look at the skeleton contrast on a phone.
 
+## Site: full footer and an About page (branch `footer-about`, 2026-11-28)
+
+- **Footer:** the site footer (homescreen and site pages) now has the logo and wordmark linking home, the tagline,
+  App / About / Legal link columns, the data credits and "© 2026 AstroPlanner · Free, non-commercial". The app shell
+  has one compact footer with the same logo, links and credits on every width (it used to render a phone-only text
+  copy); its bottom padding clears the phone tab bar and the home indicator. All links come from
+  `components/site/links.ts` (`FOOTER_GROUPS`, `HEADER_LINKS`), read by both footers, the header, the phone menu and
+  the tests. Phone footer links are 44 px tall.
+- **About (`/about`):** the developer's story in their own words ("Why I built AstroPlanner."), the M31 picture and the
+  four gallery captures (alt text and names from `components/landing/content.ts`, which now records each file's
+  intrinsic size), and "Built to be honest" with links to How it works, Privacy, Cookies and GitHub. Linked from both
+  footers, the phone Menu and the desktop header from 1024 px (between 768 and 1024 px it would squeeze the row).
+- **Builds on** the Cookies page (PR #23, merged): the footer's Legal column links `/cookies`.
+- **Tests:** `SiteFooter.test.tsx` (logo, every group's links on site and app pages, real routes only, credits),
+  `sitePages.test.tsx` About block (headings, story text, links, image sizes and lazy loading, no dashes), route
+  allowlist and phone menu updated; `e2e/site.spec.ts` adds `/about`, the shell footer on both projects, tab bar
+  clearance and 44 px links at 320 and 390 px, and night vision on the About pictures and the footer.
+- **Exact next step:** review and merge the PR, then check `/about` and a footer on the live site.
+
 ## Fix: saved places and equipment are private (branch `private-places-impl`, 2026-11-28)
 
 - **Bug:** places and equipment had no owner. `GET /api/locations` returned every saved place's label and
@@ -253,7 +272,7 @@ Spec: `docs/superpowers/specs/2026-11-10-site-pages-design.md`; plan: `docs/supe
 |---|---|
 | Layout | Shared site header and footer (`frontend/src/components/site/`), also used by the homescreen; the wordmark folds to the mark below 360 px; the header pill is at least 44 px tall |
 | Pages | `/how-it-works` ("Every number shows its work."), `/privacy` ("Your pictures stay yours."), `/credits` ("Built on open science."), `/terms` ("Plain terms."); all outside the app shell |
-| Links | The app shell footer links to How it works and Privacy; the homescreen footer links to all four |
+| Links | The app shell footer links to How it works and Privacy; the homescreen footer links to all four (superseded 2026-11-28 by branch `footer-about`: both footers carry the logo and every link) |
 | Tests | `sitePages.test.tsx`, `SiteLayout.test.tsx`, `backend/tests/test_site_copy.py` (copy pinned to the scoring weights), `frontend/e2e/site.spec.ts` (headlines, no app nav, no overflow at 320 and 390 px, tappable header link, night vision, footer links) |
 
 ### Commands last run (2026-11-10)
@@ -270,7 +289,7 @@ cd frontend && E2E_API_PORT=8130 E2E_WEB_PORT=5210 npx playwright test   # 64 pa
 
 - Terms is a draft written in plain language, not legal advice.
 - Privacy describes the local app only. (Its account section was added with accounts, 2026-11-11.)
-- Browser check done 2026-11-10 by the controller at 1440 and 320 px, with night vision. Two cosmetic differences from the mockup remain: no logo in the footer brand column, and the "What it won’t claim" list is indented more.
+- Browser check done 2026-11-10 by the controller at 1440 and 320 px, with night vision. Two cosmetic differences from the mockup remain: no logo in the footer brand column (fixed 2026-11-28, branch `footer-about`), and the "What it won’t claim" list is indented more.
 - Final review fix pass: scroll resets on page change, link and label rules now run over the whole app, Privacy lists everything the database keeps, per-page tab titles.
 
 ### Next step

@@ -4,6 +4,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useAuthStatus } from "../../api/auth";
 import { useLateForecastRefresh } from "../../api/hooks";
 import { AccountSlot } from "../account/AccountSlot";
+import { AppFooter } from "../site/SiteFooter";
 import { HeaderControls } from "./HeaderControls";
 import { Logo } from "./Logo";
 
@@ -120,16 +121,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="main" className="flex-1 px-4 pb-28 pt-5 md:px-6 md:pb-10">
+        <main id="main" className="flex-1 px-4 pb-10 pt-5 md:px-6">
           {children}
         </main>
 
-        <footer className="hidden border-t border-line-soft px-6 py-4 text-xs text-muted md:block">
-          <FooterText />
-        </footer>
-        <div className="px-4 pb-24 text-xs text-muted md:hidden">
-          <FooterText />
-        </div>
+        <AppFooter />
       </div>
 
       <nav
@@ -163,27 +159,3 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-function FooterText() {
-  return (
-    <p>
-      Data:{" "}
-      <a className="underline decoration-line underline-offset-2 hover:text-ink" href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noreferrer">
-        OpenNGC
-      </a>{" "}
-      (CC BY-SA 4.0) · Weather:{" "}
-      <a className="underline decoration-line underline-offset-2 hover:text-ink" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-        Open-Meteo
-      </a>{" "}
-      (CC BY 4.0, non-commercial) · Positions computed with Astropy. Scores are heuristic planning estimates.{" "}
-      <Link className="underline decoration-line underline-offset-2 hover:text-ink" to="/how-it-works">
-        How it works
-      </Link>{" "}
-      ·{" "}
-      <Link className="underline decoration-line underline-offset-2 hover:text-ink" to="/privacy">
-        Privacy
-      </Link>
-    </p>
-  );
-}
-

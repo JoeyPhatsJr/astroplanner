@@ -522,6 +522,25 @@
   }
 }
 
+/*
+ * App shell footer. Phones: the fixed tab bar (about 4 rem plus the home indicator) covers the bottom of the
+ * page, so the footer's padding clears it and nothing in the footer sits behind the bar.
+ */
+.app-footer {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .app-footer {
+    padding-bottom: 1.25rem;
+  }
+}
+/* A link reached with Tab near the bottom scrolls clear of the tab bar, not under it. */
+@media (max-width: 767.98px) {
+  html {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Overlays: one timing per variant, shared by scrim and panel so they move as one object. Exit is shorter. */
 .overlay {
   --ov-in: var(--dur-in);
