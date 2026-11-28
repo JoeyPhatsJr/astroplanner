@@ -14,12 +14,12 @@ _Last updated: 2026-11-28 · Phase plan and process: see [ROADMAP.md](ROADMAP.md
   four gallery captures (alt text and names from `components/landing/content.ts`, which now records each file's
   intrinsic size), and "Built to be honest" with links to How it works, Privacy, Cookies and GitHub. Linked from both
   footers, the phone Menu and the desktop header from 1024 px (between 768 and 1024 px it would squeeze the row).
-- **Includes** the Cookies page from branch `cookies-page` (PR #23), merged in so the footer can link `/cookies`.
+- **Builds on** the Cookies page (PR #23, merged): the footer's Legal column links `/cookies`.
 - **Tests:** `SiteFooter.test.tsx` (logo, every group's links on site and app pages, real routes only, credits),
   `sitePages.test.tsx` About block (headings, story text, links, image sizes and lazy loading, no dashes), route
   allowlist and phone menu updated; `e2e/site.spec.ts` adds `/about`, the shell footer on both projects, tab bar
   clearance and 44 px links at 320 and 390 px, and night vision on the About pictures and the footer.
-- **Exact next step:** review and merge the PR (after or with PR #23), then check `/about` and a footer on the live site.
+- **Exact next step:** review and merge the PR, then check `/about` and a footer on the live site.
 
 ## Fix: saved places and equipment are private (branch `private-places-impl`, 2026-11-28)
 
