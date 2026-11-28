@@ -292,6 +292,7 @@
 .account-slot-pending {
   width: 3.25rem;
   height: 2.75rem;
+  border-radius: 999px;
 }
 .account-signin {
   min-height: 2.75rem;
