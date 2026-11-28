@@ -144,9 +144,10 @@ def test_a_lowered_pixel_limit_refuses_big_pictures_with_the_limit_in_the_messag
 
     from PIL import Image
 
-    monkeypatch.setenv("ASTROPLANNER_MAX_MEGAPIXELS", "0.5")
+    monkeypatch.setenv("ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS", "0.5")
+    monkeypatch.setenv("ASTROPLANNER_MAX_MEGAPIXELS", "100")  # the stack limit no longer applies to pictures
     buf = io.BytesIO()
-    Image.new("RGB", (1000, 800), (20, 20, 30)).save(buf, "JPEG")  # 0.8 MP: a tiny file, too many pixels
+    Image.new("RGB", (1000, 800), (20, 20, 30)).save(buf, "PNG")  # 0.8 MP PNG: decoded in full, over the limit
     from app.astrolog.models import LibraryTarget
 
     with make_client(clear_provider) as c:
@@ -159,9 +160,129 @@ def test_a_lowered_pixel_limit_refuses_big_pictures_with_the_limit_in_the_messag
         Image.new("RGB", (600, 400), (20, 20, 30)).save(ok, "JPEG")  # 0.24 MP: under the limit
         assert c.post(f"/api/astrolog/targets/{tid}/final-image",
                       files={"file": ("ok.jpg", ok.getvalue(), "image/jpeg")}).status_code == 200
-        r = c.post(f"/api/astrolog/targets/{tid}/final-image", files={"file": ("big.jpg", buf.getvalue(), "image/jpeg")})
+        r = c.post(f"/api/astrolog/targets/{tid}/final-image", files={"file": ("big.png", buf.getvalue(), "image/png")})
     assert r.status_code == 413
     assert "up to 0.5 megapixels" in r.json()["detail"]
+
+
+def test_a_big_jpeg_decodes_at_preview_size_so_a_low_limit_still_takes_it(monkeypatch, make_client, clear_provider):
+    """A 48 MP JPEG is decoded at about a quarter of its size, so the pixels held stay far under the limit."""
+    import io
+
+    from PIL import Image
+
+    from app.astrolog.models import LibraryTarget
+
+    monkeypatch.setenv("ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS", "4")
+    big = io.BytesIO()
+    Image.new("RGB", (8000, 6000), (20, 20, 30)).save(big, "JPEG")  # 48 MP source
+    with make_client(clear_provider) as c:
+        with c.app.state.db.session() as s:
+            lt = LibraryTarget(owner_id=c.user_id, custom_name="M 31", normalized_key="m31", kind="custom")
+            s.add(lt)
+            s.commit()
+            tid = lt.id
+        r = c.post(f"/api/astrolog/targets/{tid}/final-image", files={"file": ("big.jpg", big.getvalue(), "image/jpeg")})
+        assert r.status_code == 200, r.text
+        assert (r.json()["width"], r.json()["height"]) == (8000, 6000)  # the source size, not the decode size
+        preview = Image.open(io.BytesIO(c.get(f"/api/astrolog/images/{r.json()['id']}/preview").content))
+        assert max(preview.size) == 1600
+
+
+def test_a_rotated_big_jpeg_keeps_its_orientation_and_shown_size():
+    """EXIF orientation 6 (rotate 90°) on a big JPEG decoded at reduced size: portrait preview, portrait size."""
+    import io
+
+    from PIL import Image
+
+    from app.astrolog.previews import make_previews
+
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    buf = io.BytesIO()
+    Image.new("RGB", (8000, 4000), (40, 10, 10)).save(buf, "JPEG", exif=exif.tobytes())
+    preview, thumb, w, h, fmt = make_previews(buf.getvalue(), "rotated.jpg", max_pixels=4_000_000)
+    assert (w, h, fmt) == (4000, 8000, "JPEG")
+    p = Image.open(io.BytesIO(preview))
+    assert p.size[1] > p.size[0] and max(p.size) == 1600
+    assert not p.getexif()  # still no metadata in the preview
+
+
+MB = 1024 * 1024
+
+
+def test_a_small_compressed_tiff_that_decodes_huge_is_refused_before_decoding(monkeypatch):
+    import io
+
+    import numpy as np
+    import tifffile
+
+    from app.astrolog import previews
+
+    buf = io.BytesIO()
+    tifffile.imwrite(buf, np.zeros((4000, 6000, 3), dtype=np.uint16), compression="zlib")  # ~144 MB decoded
+    assert len(buf.getvalue()) < 2 * MB  # tiny on the wire
+    calls = []
+    monkeypatch.setattr(tifffile.TiffPageSeries, "asarray", lambda self, *a, **k: calls.append(1))
+    with pytest.raises(previews.ImageTooLarge, match="too big for this server"):
+        previews.make_previews(buf.getvalue(), "bomb.tif", max_pixels=50_000_000, max_bytes=64 * MB)
+    assert calls == []  # refused from the header, never decoded
+
+
+def test_a_tile_compressed_fits_is_judged_by_its_decoded_size():
+    import io
+
+    import numpy as np
+    from astropy.io import fits
+
+    from app.astrolog import previews
+
+    buf = io.BytesIO()
+    fits.HDUList([fits.PrimaryHDU(), fits.CompImageHDU(np.zeros((4000, 4000), dtype=np.int16))]).writeto(buf)
+    with pytest.raises(previews.ImageTooLarge, match="too big for this server"):
+        previews.make_previews(buf.getvalue(), "bomb.fits", max_pixels=50_000_000, max_bytes=16 * MB)  # 32 MB decoded
+
+
+def test_png_modes_that_convert_count_the_conversion():
+    import io
+
+    from PIL import Image
+
+    from app.astrolog import previews
+
+    buf = io.BytesIO()
+    Image.new("RGBA", (3000, 3000), (1, 2, 3, 255)).save(buf, "PNG")  # 9 MP x (4 decoded + 4 converted) = 72 MB
+    with pytest.raises(previews.ImageTooLarge, match="too big for this server"):
+        previews.make_previews(buf.getvalue(), "alpha.png", max_pixels=50_000_000, max_bytes=50 * MB)
+    assert previews.make_previews(buf.getvalue(), "alpha.png", max_pixels=50_000_000, max_bytes=100 * MB)[2] == 3000
+
+
+def test_a_big_jpeg_still_fits_a_small_decode_budget():
+    import io
+
+    from PIL import Image
+
+    from app.astrolog import previews
+
+    buf = io.BytesIO()
+    Image.new("RGB", (8000, 6000), (9, 9, 9)).save(buf, "JPEG")  # 48 MP, decoded at about 1/4 scale
+    assert previews.make_previews(buf.getvalue(), "big.jpg", max_pixels=50_000_000, max_bytes=40 * MB)[2:4] == (8000, 6000)
+
+
+def test_decode_budget_from_env(monkeypatch):
+    from app.main import max_decode_bytes_from_env
+
+    monkeypatch.setenv("ASTROPLANNER_MAX_DECODE_MB", "160")
+    assert max_decode_bytes_from_env() == 160 * MB
+    monkeypatch.setenv("ASTROPLANNER_MAX_DECODE_MB", "junk")
+    assert max_decode_bytes_from_env() == 4 * 1024 * MB
+
+
+def test_pictures_and_stacks_have_separate_limits(monkeypatch):
+    monkeypatch.setenv("ASTROPLANNER_MAX_MEGAPIXELS", "2.1")
+    monkeypatch.setenv("ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS", "50")
+    assert max_pixels_from_env() == 2_100_000
+    assert max_pixels_from_env(var="ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS") == 50_000_000
 
 
 def test_limits_endpoint_reports_the_upload_limit(make_client, clear_provider):

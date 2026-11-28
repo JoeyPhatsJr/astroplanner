@@ -20,7 +20,7 @@ from .accounts.routes import router as auth_router
 from .accounts.throttle import Throttle
 from .api import router
 from .astrolog.routes import open_router as astrolog_open_router, router as astrolog_router
-from .astrolog.previews import MAX_PIXELS
+from .astrolog.previews import MAX_DECODE_BYTES, MAX_PIXELS
 from .astrolog.storage import Storage, StorageError, storage_from_env
 from .processing.routes import router as processing_router
 from .variables.routes import router as variables_router
@@ -45,15 +45,31 @@ def max_upload_bytes_from_env(default: int = MAX_UPLOAD_BYTES) -> int:
     return int(mb * 1024 * 1024) if 0 < mb * 1024 * 1024 <= default else default
 
 
-def max_pixels_from_env(default: int = MAX_PIXELS) -> int:
-    """ASTROPLANNER_MAX_MEGAPIXELS lowers the decode limit. Memory follows pixels, not file size: decoding and
-    stretching costs roughly 36 bytes per pixel, so a small JPEG can still exhaust a 512 MB host."""
-    raw = os.environ.get("ASTROPLANNER_MAX_MEGAPIXELS", "").strip()
+def max_pixels_from_env(default: int = MAX_PIXELS, var: str = "ASTROPLANNER_MAX_MEGAPIXELS") -> int:
+    """A megapixel limit from ``var`` that can only lower ``default``; unset or invalid keeps it.
+
+    ASTROPLANNER_MAX_MEGAPIXELS bounds Siril stacks, which are measured at full resolution (tens of bytes per
+    pixel). ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS bounds pictures that only get a preview: those are decoded at about
+    the preview size (a JPEG scales down while decoding), so the pixels held in memory, not the photo's
+    resolution, are what this limits."""
+    raw = os.environ.get(var, "").strip()
     try:
         mp = float(raw)
     except ValueError:
         return default
     return int(mp * 1_000_000) if 0 < mp * 1_000_000 <= default else default
+
+
+def max_decode_bytes_from_env(default: int = MAX_DECODE_BYTES) -> int:
+    """ASTROPLANNER_MAX_DECODE_MB: pixel data a picture may decode to, checked from its header (a small compressed
+    TIFF, FITS or PNG can decode to hundreds of MB). Can only lower the default."""
+    raw = os.environ.get("ASTROPLANNER_MAX_DECODE_MB", "").strip()
+    try:
+        mb = float(raw)
+    except ValueError:
+        return default
+    n = int(mb * 1024 * 1024)
+    return n if 0 < n <= default else default
 
 # Every state-changing /api/ request must carry this header. A cross-site form cannot set it, and with
 # SameSite=Lax cookies that blocks cross-site requests made with the user's session.
@@ -80,7 +96,9 @@ def create_app(db: Database | None = None, weather: OpenMeteoProvider | None = N
     app.state.storage = storage or storage_from_env(DEFAULT_PREVIEWS_DIR)
     app.state.sky_images = sky_images or SkyImageProvider.from_env()
     app.state.max_upload_bytes = max_upload_bytes if max_upload_bytes is not None else max_upload_bytes_from_env()
-    app.state.max_pixels = max_pixels_from_env()
+    app.state.max_pixels = max_pixels_from_env()  # stacks: measured at full resolution
+    app.state.max_preview_pixels = max_pixels_from_env(var="ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS")  # pictures
+    app.state.max_decode_bytes = max_decode_bytes_from_env()  # pictures: decoded pixel data, from the header
     app.state.clock = clock or _utc_now
     app.state.login_throttle = Throttle(app.state.clock)
     app.state.signup_throttle = Throttle(app.state.clock)
