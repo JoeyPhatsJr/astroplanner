@@ -112,9 +112,11 @@ export function HeaderControls() {
  * A picker whose options are still loading: a pill the picker's size, named for screen readers ("Loading
  * places"). The real select replaces it in place once the list arrives.
  */
-function PickerSkeleton({ label, className = "" }: { label: string; className?: string }) {
+function PickerSkeleton({ label, stacked, width }: { label: string; stacked: boolean; width: string }) {
+  // Inline: the header select's 35 px. Stacked in the phone sheet: its taller py-2.5 field with 16 px text.
+  const size = stacked ? "h-[2.875rem] w-full" : `h-[2.1875rem] ${width}`;
   return (
-    <span role="status" aria-label={label} className={`skeleton block h-[2.1875rem] min-w-0 shrink rounded-lg ${className}`}>
+    <span role="status" aria-label={label} className={`skeleton block min-w-0 shrink rounded-lg ${size}`}>
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -156,7 +158,7 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
                 Observing location
               </span>
             )}
-            <PickerSkeleton label="Loading places" className={stacked ? "h-[2.875rem] w-full" : "w-[13.375rem]"} />
+            <PickerSkeleton label="Loading places" stacked={stacked} width="w-[13.375rem]" />
           </>
         ) : (
           <>
@@ -207,7 +209,7 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
                 Equipment profile
               </span>
             )}
-            <PickerSkeleton label="Loading equipment profiles" className={stacked ? "h-[2.875rem] w-full" : "w-[11.875rem]"} />
+            <PickerSkeleton label="Loading equipment profiles" stacked={stacked} width="w-[11.875rem]" />
           </>
         ) : (
           <>
