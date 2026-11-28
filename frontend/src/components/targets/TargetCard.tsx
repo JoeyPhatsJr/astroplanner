@@ -5,6 +5,7 @@ import type { Recommendation } from "../../api/types";
 import { loginHref } from "../../lib/returnTo";
 import { formatDuration, formatTime, tzAbbrev } from "../../lib/time";
 import { HistoryBadge } from "../astrolog/HistoryBadge";
+import { Skeleton, SkeletonText } from "../ui/States";
 import { SkyThumb } from "./SkyThumb";
 import { Sparkline } from "./Sparkline";
 
@@ -30,6 +31,32 @@ export function ScoreChip({
       ) : (
         max < 100 && <p className="mt-0.5 text-micro text-warn">weather excluded</p>
       )}
+    </div>
+  );
+}
+
+/**
+ * A TargetCard still loading: the same panel, picture slot and lines (name and score, designation, window, clear
+ * time, then the altitude sparkline and Add), so the real card replaces it in place. Silent; wrap the grid in a
+ * LoadingRegion.
+ */
+export function TargetCardSkeleton() {
+  return (
+    <div aria-hidden className="panel flex min-w-0 gap-3 p-3">
+      <Skeleton className="size-[112px] flex-none self-start rounded-[10px]" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex justify-between gap-2">
+          <SkeletonText className="w-3/5 text-base" />
+          <SkeletonText className="w-10 flex-none text-2xl" />
+        </div>
+        <SkeletonText className="mt-0.5 w-4/5 text-label" />
+        <SkeletonText className="mt-1.5 w-1/2 text-sm" />
+        <SkeletonText className="w-2/5 text-label" />
+        <div className="mt-auto flex items-center gap-2 pt-1.5">
+          <Skeleton className="h-[18px] w-[62px] rounded-[4px]" />
+          <Skeleton className="ml-auto h-9 w-[4.25rem] max-sm:w-11" />
+        </div>
+      </div>
     </div>
   );
 }

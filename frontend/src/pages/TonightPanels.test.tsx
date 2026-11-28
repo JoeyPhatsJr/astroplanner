@@ -5,8 +5,8 @@ import type { TonightResponse } from "../api/types";
 import { TonightPanels } from "./TonightPage";
 
 // The strip and score have their own tests; here only the panel's layout matters.
-vi.mock("../components/tonight/NightStrip", () => ({ NightStrip: () => <div data-testid="strip" /> }));
-vi.mock("../components/tonight/ScoreHero", () => ({ ScoreHero: () => <div data-testid="score" /> }));
+vi.mock("../components/tonight/NightStrip", () => ({ NightStrip: () => <div data-testid="strip" />, NightStripSkeleton: () => null }));
+vi.mock("../components/tonight/ScoreHero", () => ({ ScoreHero: () => <div data-testid="score" />, ScoreHeroSkeleton: () => null }));
 
 afterEach(cleanup);
 
