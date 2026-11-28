@@ -87,33 +87,65 @@ def _check_pixels(w: int, h: int, max_pixels: int) -> None:
         raise ImageTooLarge(f"Image has too many pixels to process; this server takes up to {max_pixels / 1e6:g} megapixels.")
 
 
-def _decode(data: bytes, ext: str, max_pixels: int) -> tuple[np.ndarray, str]:
-    """Return ((H,W,3) uint8 array, format recognised from the content)."""
+def _shrink_for_preview(a: np.ndarray) -> np.ndarray:
+    """(H,W,C) array cut by an integer stride so its longest edge stays at least PREVIEW_EDGE.
+
+    A preview is at most PREVIEW_EDGE on its longest side, so the full-resolution stretch was wasted work: it held
+    several float32 copies of every pixel (tens of bytes each), which a small host can't afford for a big picture.
+    The stride is a view, so only the smaller array is ever converted. Percentile stretch on the subsample is
+    the same recognition stretch (this is a preview, not science).
+    """
+    step = max(1, max(a.shape[0], a.shape[1]) // PREVIEW_EDGE)
+    return a[::step, ::step] if step > 1 else a
+
+
+def _decode(data: bytes, ext: str, max_pixels: int) -> tuple[np.ndarray, str, int, int]:
+    """Return ((h,w,3) uint8 array no larger than needed for the preview, format from the content, source width,
+    source height). ``max_pixels`` bounds the pixels actually held in memory while decoding."""
     try:
         if ext in PILLOW_EXT:
             im = Image.open(io.BytesIO(data), formats=("JPEG", "PNG"))
             if {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG"}[ext] != im.format:
                 raise UnsupportedImage("File content does not match its extension.")
             fmt = im.format
-            _check_pixels(im.width, im.height, max_pixels)
-            im = ImageOps.exif_transpose(im) if im.format == "JPEG" else im
+            src_w, src_h = im.size
+            if fmt == "JPEG":
+                # The JPEG decoder can scale by 1/2, 1/4 or 1/8 while decoding: ask for at least the preview size,
+                # so a 50-megapixel photo is decoded at a few megapixels instead of in full.
+                scale = PREVIEW_EDGE / max(src_w, src_h)
+                if scale < 1:
+                    im.draft("RGB", (max(1, round(src_w * scale)), max(1, round(src_h * scale))))
+            _check_pixels(im.width, im.height, max_pixels)  # the size actually decoded, after draft
+            if fmt == "JPEG":
+                im = ImageOps.exif_transpose(im)
+                # EXIF orientation may swap the axes; report the source size the way the picture is shown.
+                if im.width < im.height and src_w > src_h or im.width > im.height and src_w < src_h:
+                    src_w, src_h = src_h, src_w
             if im.mode in ("I;16", "I;16B", "I;16L", "I", "F"):
-                return _array_to_rgb8(_to_hwc(np.asarray(im), False)), fmt
-            return np.asarray(im.convert("RGB")), fmt
+                return _array_to_rgb8(_shrink_for_preview(_to_hwc(np.asarray(im), False))), fmt, src_w, src_h
+            # 8-bit: shrink to the preview size while still a Pillow image (in place), then convert. Converting the
+            # full image first made several full-size copies; a big PNG (which can't decode at a reduced size)
+            # needed about 14 bytes per pixel.
+            if im.mode not in ("RGB", "L"):
+                im = im.convert("RGBA" if "A" in im.mode or im.mode == "P" else "RGB")
+            im.thumbnail((PREVIEW_EDGE, PREVIEW_EDGE), Image.Resampling.LANCZOS)
+            return np.asarray(im.convert("RGB")), fmt, src_w, src_h
         if ext in TIFF_EXT:
             import tifffile
             with tifffile.TiffFile(io.BytesIO(data)) as tf:
                 shape = tf.series[0].shape
                 dims = [d for d in shape if d > 4] or [1]
                 _check_pixels(int(np.prod(dims)), 1, max_pixels)
-                return _array_to_rgb8(_to_hwc(tf.series[0].asarray(), False)), "TIFF"
+                a = _to_hwc(tf.series[0].asarray(), False)
+                return _array_to_rgb8(_shrink_for_preview(a)), "TIFF", a.shape[1], a.shape[0]
         from astropy.io import fits
         with fits.open(io.BytesIO(data), memmap=False) as hdul:
             for hdu in hdul:
                 if getattr(hdu, "is_image", False) and hdu.header.get("NAXIS", 0) >= 2:
                     dims = [d for d in hdu.shape if d > 4] or [1]
                     _check_pixels(int(np.prod(dims)), 1, max_pixels)
-                    return _array_to_rgb8(_to_hwc(np.asarray(hdu.data), True)), "FITS"
+                    a = _to_hwc(np.asarray(hdu.data), True)
+                    return _array_to_rgb8(_shrink_for_preview(a)), "FITS", a.shape[1], a.shape[0]
         raise UnsupportedImage("No image data found in the FITS file.")
     except (UnsupportedImage, ImageTooLarge):
         raise
@@ -137,8 +169,7 @@ def make_previews(data: bytes, filename: str, max_pixels: int = MAX_PIXELS) -> t
     ext = "." + format_of(filename)
     if ext not in SUPPORTED_EXT:
         raise UnsupportedImage("Unsupported file type. Use JPEG, PNG, TIFF or FITS.")
-    rgb, fmt = _decode(data, ext, max_pixels)
-    h, w = rgb.shape[:2]
+    rgb, fmt, w, h = _decode(data, ext, max_pixels)
     return _jpeg(rgb, PREVIEW_EDGE), _jpeg(rgb, THUMB_EDGE), w, h, fmt
 
 

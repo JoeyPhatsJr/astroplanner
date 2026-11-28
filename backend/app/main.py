@@ -45,10 +45,14 @@ def max_upload_bytes_from_env(default: int = MAX_UPLOAD_BYTES) -> int:
     return int(mb * 1024 * 1024) if 0 < mb * 1024 * 1024 <= default else default
 
 
-def max_pixels_from_env(default: int = MAX_PIXELS) -> int:
-    """ASTROPLANNER_MAX_MEGAPIXELS lowers the decode limit. Memory follows pixels, not file size: decoding and
-    stretching costs roughly 36 bytes per pixel, so a small JPEG can still exhaust a 512 MB host."""
-    raw = os.environ.get("ASTROPLANNER_MAX_MEGAPIXELS", "").strip()
+def max_pixels_from_env(default: int = MAX_PIXELS, var: str = "ASTROPLANNER_MAX_MEGAPIXELS") -> int:
+    """A megapixel limit from ``var`` that can only lower ``default``; unset or invalid keeps it.
+
+    ASTROPLANNER_MAX_MEGAPIXELS bounds Siril stacks, which are measured at full resolution (tens of bytes per
+    pixel). ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS bounds pictures that only get a preview: those are decoded at about
+    the preview size (a JPEG scales down while decoding), so the pixels held in memory, not the photo's
+    resolution, are what this limits."""
+    raw = os.environ.get(var, "").strip()
     try:
         mp = float(raw)
     except ValueError:
@@ -80,7 +84,8 @@ def create_app(db: Database | None = None, weather: OpenMeteoProvider | None = N
     app.state.storage = storage or storage_from_env(DEFAULT_PREVIEWS_DIR)
     app.state.sky_images = sky_images or SkyImageProvider.from_env()
     app.state.max_upload_bytes = max_upload_bytes if max_upload_bytes is not None else max_upload_bytes_from_env()
-    app.state.max_pixels = max_pixels_from_env()
+    app.state.max_pixels = max_pixels_from_env()  # stacks: measured at full resolution
+    app.state.max_preview_pixels = max_pixels_from_env(var="ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS")  # pictures
     app.state.clock = clock or _utc_now
     app.state.login_throttle = Throttle(app.state.clock)
     app.state.signup_throttle = Throttle(app.state.clock)

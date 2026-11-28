@@ -14,7 +14,8 @@ browser ──> astroplanner.vercel.app ──/api/*──> astroplanner-api.onr
 | Limit | Why | Setting |
 |---|---|---|
 | Sky survey images off | one survey fetch peaked near 645 MB; Render free has 512 MB | `ASTROPLANNER_SKY_IMAGES=off` |
-| Pictures up to 2.1 megapixels | memory follows pixels: a 4 MP FITS stack peaked near 600 MB, a 2 MP one near 360 MB | `ASTROPLANNER_MAX_MEGAPIXELS=2.1` |
+| Siril stacks up to 2.1 megapixels | stacks are measured at full resolution: a 2 MP FITS stack peaked +215 MB, an 8 MP one +711 MB | `ASTROPLANNER_MAX_MEGAPIXELS=2.1` |
+| Final and Seestar pictures up to 50 megapixels | only a preview is made: a JPEG decodes at about preview size (48 MP: +43 MB), a PNG is shrunk before converting (48 MP: +208 MB) | `ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS=50` |
 | Uploads up to 4 MB | Vercel Functions cap bodies at 4.5 MB; the limit for proxied rewrites is undocumented (see check below) | `ASTROPLANNER_MAX_UPLOAD_MB=4` |
 | First visit after 15 idle minutes takes about a minute | Render free services sleep | none |
 | Supabase pauses after a week idle | free plan rule | `.github/workflows/keepalive.yml` pings `/api/health` every 3 days |

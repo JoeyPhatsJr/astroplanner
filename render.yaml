@@ -23,7 +23,9 @@ services:
         value: "off"
       - key: ASTROPLANNER_MAX_UPLOAD_MB  # raise only after the large-upload check in docs/DEPLOY.md passes
         value: "4"
-      - key: ASTROPLANNER_MAX_MEGAPIXELS  # memory follows pixels: a 4 MP FITS stack peaked near 600 MB.
-        value: "2.1"                      # 2.1 MP admits a full Seestar S30 frame (1080 x 1920)
+      - key: ASTROPLANNER_MAX_MEGAPIXELS  # Siril stacks, measured at full resolution: 2 MP peaked +215 MB,
+        value: "2.1"                      # 8 MP +711 MB. 2.1 MP admits a full Seestar S30 frame (1080 x 1920)
+      - key: ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS  # pictures (preview only): JPEGs decode at about preview size
+        value: "50"                               # (48 MP +43 MB); a 48 MP PNG, decoded in full, peaked +208 MB
       - key: ASTROPLANNER_CORS     # the Vercel site's origin; the browser calls /api on that origin
         sync: false
