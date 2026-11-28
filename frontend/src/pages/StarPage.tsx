@@ -1,5 +1,5 @@
 import { Check, ExternalLink, LogIn, Plus } from "lucide-react";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { isNotFound } from "../api/client";
 import { useCurrentEquipment, useObserver } from "../api/hooks";
@@ -8,24 +8,18 @@ import { AccountCheckNote, useAccountCheckRetry } from "../components/account/Ac
 import { MissionCard } from "../components/variables/MissionCard";
 import { StarExplainer } from "../components/variables/StarExplainer";
 import { TonightWindow } from "../components/variables/TonightWindow";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { loginHref } from "../lib/returnTo";
 import { useDocTitle } from "../lib/useDocTitle";
 import { useActiveSession } from "../state/activeSession";
 import { vsxRange } from "./VariableHunterPage";
-import { PageHeader } from "../components/ui/PageHeader";
+import { PageHeader, PageHeaderSkeleton } from "../components/ui/PageHeader";
 
 export function StarPage() {
   const { slug } = useParams();
   const q = useStar(slug);
   useDocTitle(q.data ? q.data.star.name : isNotFound(q.error) ? "Star not found" : "Variable Hunter");
-  if (q.isLoading)
-    return (
-      <div className="page-wide flex flex-col gap-3">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-48" />
-      </div>
-    );
+  if (q.isLoading) return <StarSkeleton />;
   if (q.error) {
     if (isNotFound(q.error))
       return (
@@ -37,6 +31,55 @@ export function StarPage() {
   }
   if (!q.data) return null;
   return <StarBody data={q.data} slug={slug as string} />;
+}
+
+/** The star page in outline: heading with the Add pill, the summary rows, then the two mission cards. */
+function StarSkeleton() {
+  return (
+    <LoadingRegion label="Loading star" className="page-wide flex flex-col gap-5">
+      <PageHeaderSkeleton
+        back={{ to: "/variables", label: "Variable Hunter" }}
+        titleWidth="w-56"
+        subtitle={["w-72"]}
+        actions={<Skeleton className="h-9 w-48" />}
+      />
+      {/* Tonight, Seestar fit, Period and Light curve, each as tall as its usual answer. */}
+      <div aria-hidden className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[10rem_1fr]">
+        {[
+          { dt: 1, dd: ["w-56"] },
+          { dt: 2, dd: ["w-full", "w-5/6"] },
+          { dt: 1, dd: ["w-28"] },
+          { dt: 1, dd: ["w-full", "w-1/3", "w-48"] },
+        ].map((row, i) => (
+          <Fragment key={i}>
+            <div className="text-sm">
+              {Array.from({ length: row.dt }).map((_, j) => (
+                <SkeletonText key={j} className={j ? "w-24" : "w-20"} />
+              ))}
+            </div>
+            <div className="max-w-[62ch] text-sm">
+              {row.dd.map((w, j) => (
+                <SkeletonText key={j} className={`${w} ${j === 2 ? "mt-2" : ""}`} />
+              ))}
+            </div>
+          </Fragment>
+        ))}
+      </div>
+      <div aria-hidden className="flex flex-col gap-2">
+        <SkeletonText className="w-24 text-lg font-semibold" />
+        <div className="grid gap-3 md:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="panel flex flex-col gap-2 p-4">
+              <SkeletonText className="w-1/3 font-semibold" />
+              <SkeletonText className="w-1/2 text-sm" />
+              <Skeleton className="h-2 w-full rounded-full" />
+              <SkeletonText className="w-1/4 text-sm" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </LoadingRegion>
+  );
 }
 
 function AddToPlan({ starId, slug }: { starId: string; slug: string }) {

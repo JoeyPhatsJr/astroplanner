@@ -10,10 +10,10 @@ import { ScriptBlock } from "../components/processing/ScriptButton";
 import { SelectionStep } from "../components/processing/SelectionStep";
 import { StackUpload } from "../components/processing/StackUpload";
 import { StepPanel } from "../components/processing/StepPanel";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { formatCalendarDate } from "../lib/time";
 import { useDocTitle } from "../lib/useDocTitle";
-import { PageHeader } from "../components/ui/PageHeader";
+import { PageHeader, PageHeaderSkeleton } from "../components/ui/PageHeader";
 
 const CLEARED_TEXT = "Your frame choice was cleared because the Siril folder was re-read; the counts may have changed. Choose again in step 4.";
 
@@ -55,14 +55,43 @@ export function ProcessingCoachPage() {
       />
     );
   const data = run.data ?? start.data;
-  if (!data || start.isPending)
-    return (
-      <div className="page-wide flex flex-col gap-3" role="status" aria-label="Loading the coach">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-72" />
-      </div>
-    );
+  if (!data || start.isPending) return <CoachSkeleton />;
   return <Coach run={data} loadError={run.error} />;
+}
+
+/** The coach in outline: heading, the ten-step rail (a row on narrow screens) and the step panel. */
+function CoachSkeleton() {
+  return (
+    <LoadingRegion label="Loading the coach" className="page-wide flex flex-col gap-4">
+      <PageHeaderSkeleton titleWidth="w-72" subtitle={["w-56", "w-72"]} />
+      <div aria-hidden className="flex flex-col gap-4 min-[720px]:flex-row min-[720px]:items-start">
+        <div className="flex gap-1.5 overflow-hidden pb-1 min-[720px]:w-56 min-[720px]:shrink-0 min-[720px]:flex-col min-[720px]:pb-0">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} className="flex shrink-0 items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm">
+              <span className="w-4" />
+              <SkeletonText className="w-24" />
+            </div>
+          ))}
+        </div>
+        <div className="panel flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-5">
+          <div>
+            <SkeletonText className="w-20 text-xs" />
+            <SkeletonText className="mt-0.5 w-1/2 text-2xl font-semibold" />
+          </div>
+          <div className="text-sm leading-relaxed">
+            <SkeletonText className="w-full" />
+            <SkeletonText className="w-11/12" />
+            <SkeletonText className="w-2/3" />
+          </div>
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-9 w-24" />
+          </div>
+        </div>
+      </div>
+    </LoadingRegion>
+  );
 }
 
 function Coach({ run, loadError }: { run: RunOut; loadError: unknown }) {

@@ -5,11 +5,11 @@ import { useLocations, useSessionMutations, useSessions } from "../api/hooks";
 import type { ObservingSession, SessionStatus } from "../api/types";
 import { SessionTargetList } from "../components/session/SessionTargetList";
 import { useConfirm } from "../components/ui/ConfirmDialog";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { formatCalendarDate, formatExposures, formatIntegration, formatLocalSpan, nightLabel } from "../lib/time";
 import { useDocTitle } from "../lib/useDocTitle";
 import { usePrefs } from "../state/prefs";
-import { PageHeader } from "../components/ui/PageHeader";
+import { PageHeader, PageHeaderSkeleton } from "../components/ui/PageHeader";
 
 const STATUS_LABEL: Record<SessionStatus, string> = { planned: "Planned", completed: "Completed", cancelled: "Cancelled" };
 
@@ -18,14 +18,7 @@ export function AstroLogPage() {
   const sessions = useSessions();
   const found = sessionId ? sessions.data?.find((x) => x.id === sessionId) : undefined;
   useDocTitle(!sessionId ? "Nights" : found ? found.title : sessions.data ? "Night not found" : "Nights");
-  if (sessions.isLoading)
-    return (
-      <div className="page-reading flex flex-col gap-3">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-20" />
-        <Skeleton className="h-20" />
-      </div>
-    );
+  if (sessions.isLoading) return sessionId ? <SessionDetailSkeleton /> : <SessionListSkeleton />;
   if (sessions.error) return <ErrorState error={sessions.error} onRetry={() => sessions.refetch()} title="Couldn't load sessions" />;
   const list = sessions.data ?? [];
   if (sessionId) {
@@ -39,6 +32,58 @@ export function AstroLogPage() {
     return <SessionDetail session={s} />;
   }
   return <SessionList sessions={list} />;
+}
+
+/** The nights list in outline: its heading (the subtitle is fixed text), then three night rows. */
+function SessionListSkeleton() {
+  return (
+    <LoadingRegion label="Loading nights" className="page-reading flex flex-col gap-5">
+      <PageHeader title="Nights" subtitle="Every night you planned or imported, newest first." back={{ to: "/astrolog", label: "Library" }} />
+      <ul aria-hidden className="flex flex-col gap-2">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="panel flex items-center gap-x-4 px-4 py-3">
+            <span className="min-w-0 flex-1">
+              <SkeletonText className="w-1/2 font-medium" />
+              <SkeletonText className="w-1/3 text-xs" />
+            </span>
+            <SkeletonText className="w-16 text-sm" />
+            <Skeleton className="h-[1.15rem] w-16 rounded-full" />
+          </li>
+        ))}
+      </ul>
+    </LoadingRegion>
+  );
+}
+
+/** One night in outline: heading with its actions, the Details form, then the targets panel. */
+function SessionDetailSkeleton() {
+  return (
+    <LoadingRegion label="Loading night" className="page-reading flex flex-col gap-5">
+      <PageHeaderSkeleton back={{ to: "/astrolog/nights", label: "All nights" }} titleWidth="w-72" subtitle={["w-60"]} actions={<Skeleton className="h-9 w-24" />} />
+      <div aria-hidden className="panel flex flex-col gap-4 p-5">
+        <SkeletonText className="w-20 text-xl font-semibold" />
+        {["h-[2.4rem]", "h-24"].map((h, i) => (
+          <div key={i}>
+            <SkeletonText className="mb-1 w-24 text-sm" />
+            <Skeleton className={`w-full ${h}`} />
+          </div>
+        ))}
+        <div className="flex items-end gap-3">
+          <div>
+            <SkeletonText className="mb-1 w-14 text-sm" />
+            <Skeleton className="h-9 w-32" />
+          </div>
+          <Skeleton className="ml-auto h-9 w-32" />
+        </div>
+      </div>
+      <div aria-hidden className="panel flex flex-col gap-3 p-5">
+        <SkeletonText className="w-40 text-xl font-semibold" />
+        {[0, 1].map((i) => (
+          <Skeleton key={i} className="h-14 w-full rounded-lg" />
+        ))}
+      </div>
+    </LoadingRegion>
+  );
 }
 
 function SessionList({ sessions }: { sessions: ObservingSession[] }) {

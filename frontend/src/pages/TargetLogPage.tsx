@@ -6,23 +6,17 @@ import { useVariables, type VariableListItem } from "../api/variables";
 import { FinalPicturePicker } from "../components/astrolog/FinalPicturePicker";
 import { headlineLabel, imageSrc } from "../components/astrolog/TargetTile";
 import { useConfirm } from "../components/ui/ConfirmDialog";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { formatCalendarDate, formatExposures, formatIntegration, formatLocalSpan } from "../lib/time";
 import { useDocTitle } from "../lib/useDocTitle";
-import { PageHeader } from "../components/ui/PageHeader";
+import { PageHeader, PageHeaderSkeleton } from "../components/ui/PageHeader";
 
 export function TargetLogPage() {
   const { targetId } = useParams();
   const q = useAstroLogTarget(targetId);
   const missing = isNotFound(q.error) || (!q.isLoading && !q.error && !q.data);
   useDocTitle(q.data ? q.data.target.display_name : missing ? "Target not found" : "AstroLog");
-  if (q.isLoading)
-    return (
-      <div className="page-wide flex flex-col gap-3">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-72" />
-      </div>
-    );
+  if (q.isLoading) return <TargetLogSkeleton />;
   // A 404 is an answer, not a failure: a retry would get the same one, so offer the way back instead.
   if (q.error && !isNotFound(q.error)) return <ErrorState error={q.error} onRetry={() => q.refetch()} title="Couldn't load this target" />;
   if (q.error || !q.data)
@@ -32,6 +26,44 @@ export function TargetLogPage() {
       </EmptyState>
     );
   return <TargetBody data={q.data} />;
+}
+
+/**
+ * A library target in outline: heading, then the picture with its picker panel beside the time on target and the
+ * facts list, in the loaded two-column grid.
+ */
+function TargetLogSkeleton() {
+  return (
+    <LoadingRegion label="Loading target" className="page-wide flex flex-col gap-5">
+      <PageHeaderSkeleton back={{ to: "/astrolog", label: "Library" }} titleWidth="w-60" subtitle={["w-20"]} />
+      <div aria-hidden className="grid gap-6 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="aspect-[4/3] w-full rounded-xl" />
+          <div className="panel flex flex-col gap-2 p-4">
+            <SkeletonText className="w-1/3 text-sm" />
+            <Skeleton className="h-9 w-40" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <div>
+            <SkeletonText className="w-32 text-sm" />
+            <SkeletonText className="mt-1 w-48 text-display font-semibold" />
+          </div>
+          <div className="flex flex-col divide-y divide-line rounded-lg border border-line">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center justify-between gap-4 px-3 py-2">
+                <div className="flex-1">
+                  <SkeletonText className="w-2/5 text-sm" />
+                  <SkeletonText className="w-1/4 text-xs" />
+                </div>
+                <SkeletonText className="w-20 text-sm" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </LoadingRegion>
+  );
 }
 
 function TargetBody({ data }: { data: TargetPage }) {
