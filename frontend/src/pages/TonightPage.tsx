@@ -120,17 +120,18 @@ export function TonightPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px]">
         <section className="flex min-w-0 flex-col gap-4" aria-labelledby="targets-heading">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            {/* While the note loads this block takes the row, as the loaded note does (its text fills it). */}
+            <div className={locLoading || recs.isLoading ? "w-full" : undefined}>
               <h2 id="targets-heading" className="font-semibold text-2xl">
                 Best targets tonight
               </h2>
               {(locLoading || recs.isLoading) && (
                 // The count and ranking note: two lines on a wide screen, four on a phone.
                 <div className="text-sm">
-                  <SkeletonText className="w-[40rem] max-w-full" />
+                  <SkeletonText className="w-full" />
                   <SkeletonText className="w-full md:hidden" />
                   <SkeletonText className="w-full md:hidden" />
-                  <SkeletonText className="w-64 max-w-full md:w-80" />
+                  <SkeletonText className="w-1/2" />
                 </div>
               )}
               {recs.data && (
