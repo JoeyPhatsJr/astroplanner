@@ -107,20 +107,25 @@ export interface Photo {
   detail: string;
   /** Where to centre the crop in a portrait tile. */
   focus: string;
+  /** The file's intrinsic size, so the browser reserves the box before the picture loads. */
+  width: number;
+  height: number;
 }
 
 /** The developer's own captures. Captions name the object only: no scope, exposure or date is claimed. */
 export const HERO_PHOTO = {
   src960: "/landing/m31-960.jpg",
   src1920: "/landing/m31-1920.jpg",
+  width: 1920,
+  height: 1080,
   alt: "The Andromeda Galaxy, a bright tilted spiral, with its two small companion galaxies.",
   name: "Andromeda Galaxy (M31)",
   detail: "with its companions M32 and M110",
 };
 
 export const GALLERY: Photo[] = [
-  { src: "/landing/eagle.jpg", alt: "The Eagle Nebula, a red cloud of gas with dark pillars at its centre.", name: "Eagle Nebula", detail: "M16 · Serpens", focus: "55% 62%" },
-  { src: "/landing/veil.jpg", alt: "The Eastern Veil Nebula, a long curved thread of red and teal gas.", name: "Eastern Veil Nebula", detail: "NGC 6992 · Cygnus", focus: "62% 58%" },
-  { src: "/landing/dumbbell.jpg", alt: "The Dumbbell Nebula, a blue-green glowing cloud with red edges.", name: "Dumbbell Nebula", detail: "M27 · Vulpecula", focus: "50% 50%" },
-  { src: "/landing/ngc7000.jpg", alt: "The North America Nebula region, faint red clouds across a dense star field.", name: "North America Nebula", detail: "NGC 7000 · Cygnus, a mosaic", focus: "60% 55%" },
+  { src: "/landing/eagle.jpg", alt: "The Eagle Nebula, a red cloud of gas with dark pillars at its centre.", name: "Eagle Nebula", detail: "M16 · Serpens", focus: "55% 62%", width: 720, height: 1159 },
+  { src: "/landing/veil.jpg", alt: "The Eastern Veil Nebula, a long curved thread of red and teal gas.", name: "Eastern Veil Nebula", detail: "NGC 6992 · Cygnus", focus: "62% 58%", width: 720, height: 1163 },
+  { src: "/landing/dumbbell.jpg", alt: "The Dumbbell Nebula, a blue-green glowing cloud with red edges.", name: "Dumbbell Nebula", detail: "M27 · Vulpecula", focus: "50% 50%", width: 720, height: 878 },
+  { src: "/landing/ngc7000.jpg", alt: "The North America Nebula region, faint red clouds across a dense star field.", name: "North America Nebula", detail: "NGC 7000 · Cygnus, a mosaic", focus: "60% 55%", width: 720, height: 1280 },
 ];

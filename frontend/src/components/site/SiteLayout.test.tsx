@@ -46,6 +46,7 @@ describe("SiteLayout", () => {
       ["Explore", "/explore"],
       ["AstroLog", "/astrolog"],
       ["Variable stars", "/variables"],
+      ["About", "/about"],
     ]);
 
     await userEvent.keyboard("{Escape}");

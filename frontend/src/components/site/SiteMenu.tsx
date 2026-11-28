@@ -1,10 +1,10 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { NAV_LINKS } from "./links";
+import { HEADER_LINKS } from "./links";
 
 /**
- * Phones (below md): the header's section links behind one button, a disclosure of links (not an ARIA menu).
+ * Phones (below md): the header’s links (the app’s sections and About) behind one button, a disclosure of links (not an ARIA menu).
  * It behaves and looks like the account menu beside it: a press outside, Escape, or tabbing away closes it,
  * Escape puts focus back on the button, and a keyboard open skips the entrance motion.
  */
@@ -56,7 +56,7 @@ export function SiteMenu() {
       {open && (
         <div id={panelId} className="account-menu" data-instant={byKeyboard || undefined}>
           <ul>
-            {NAV_LINKS.map((l) => (
+            {HEADER_LINKS.map((l) => (
               <li key={l.to}>
                 <Link to={l.to} onClick={() => setOpen(false)}>
                   {l.label}

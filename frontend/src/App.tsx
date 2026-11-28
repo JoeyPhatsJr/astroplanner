@@ -13,6 +13,7 @@ import { AccountPage } from "./pages/account/AccountPage";
 import { ResetHelpPage } from "./pages/account/ResetHelpPage";
 import { SignInPage } from "./pages/account/SignInPage";
 import { SignUpPage } from "./pages/account/SignUpPage";
+import { AboutPage } from "./pages/site/AboutPage";
 import { CookiesPage } from "./pages/site/CookiesPage";
 import { CreditsPage } from "./pages/site/CreditsPage";
 import { HowItWorksPage } from "./pages/site/HowItWorksPage";
@@ -66,6 +67,7 @@ export default function App() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/cookies" element={<CookiesPage />} />

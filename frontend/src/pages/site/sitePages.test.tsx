@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import App from "../../App";
+import { GALLERY, HERO_PHOTO } from "../../components/landing/content";
 import { ConfirmProvider } from "../../components/ui/ConfirmDialog";
 import { DEFAULT_PREFS, PrefsProvider } from "../../state/prefs";
 
@@ -178,5 +179,61 @@ describe("Credits & data", () => {
     renderAt("/terms");
     const para = screen.getByText(/Data from Open-Meteo, OpenNGC/);
     expect(within(para).getByRole("link", { name: "Credits & data" })).toHaveAttribute("href", "/credits");
+  });
+});
+
+describe("About", () => {
+  it("tells the developer's story in their words, with their own pictures", () => {
+    document.title = "AstroPlanner";
+    const { container } = renderAt("/about");
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("heading", { level: 1, name: "Why I built AstroPlanner." })).toBeInTheDocument();
+    expect(main.textContent).toContain(
+      "Andromeda’s light has been travelling for two and a half million years. I built AstroPlanner so it doesn’t land on a cloudy night.",
+    );
+    expect(document.title).toBe("About · AstroPlanner");
+
+    const sections: [string, string][] = [
+      ["One night, one picture", "I stacked the raws again in Siril, hoping for more detail and colour"],
+      ["One app for the whole night", "AstroPlanner covers that whole night: whether tonight is worth setting up"],
+      ["Watching a star change", "Variable Hunter is the start of that: four stars a Seestar can follow, with links to AAVSO, who keep the records."],
+      ["Who’s behind it", "AstroPlanner is my own project, and part of where I’m headed: aerospace in college."],
+      ["Built to be honest", "Every number shows its work"],
+    ];
+    for (const [heading, text] of sections) {
+      expect(within(main).getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
+      expect(main.textContent).toContain(text);
+    }
+
+    // Built to be honest: each claim links to where it's shown.
+    expect(within(main).getByRole("link", { name: "How it works" })).toHaveAttribute("href", "/how-it-works");
+    expect(within(main).getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    expect(within(main).getByRole("link", { name: "Cookies" })).toHaveAttribute("href", "/cookies");
+    const gh = within(main).getByRole("link", { name: "GitHub" });
+    expect(gh).toHaveAttribute("href", "https://github.com/JoeyPhatsJr/astroplanner");
+    expect(gh).toHaveAttribute("target", "_blank");
+    expect(gh).toHaveAttribute("rel", "noreferrer");
+
+    // The pictures: alt text and names from the landing page, sized so nothing shifts, lazy below the fold.
+    const hero = within(main).getByAltText(HERO_PHOTO.alt);
+    expect(hero).toHaveAttribute("width", "1920");
+    expect(hero).toHaveAttribute("height", "1080");
+    expect(hero).not.toHaveAttribute("loading", "lazy");
+    expect(main.textContent).toContain(`${HERO_PHOTO.name} ${HERO_PHOTO.detail}. My own capture.`);
+    for (const p of GALLERY) {
+      const img = within(main).getByAltText(p.alt);
+      expect(img).toHaveAttribute("src", p.src);
+      expect(img).toHaveAttribute("loading", "lazy");
+      expect(img).toHaveAttribute("width", String(p.width));
+      expect(img).toHaveAttribute("height", String(p.height));
+      expect(within(main).getByText(p.name)).toBeInTheDocument();
+    }
+    noDashes(container);
+  });
+
+  it("is linked from the header and the footer", () => {
+    renderAt("/privacy");
+    expect(within(screen.getByRole("navigation", { name: "Site" })).getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
   });
 });
