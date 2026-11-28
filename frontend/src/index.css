@@ -474,17 +474,27 @@
     background: color-mix(in srgb, var(--color-ice) 13%, transparent);
     color: var(--color-ice);
   }
+  /* Loading placeholder. The sheen is a pseudo-element moved with transform, so it runs on the compositor and
+     keeps its pace while the page is busy fetching and rendering (a background-position sweep repaints every
+     frame on the main thread). Both colours are palette variables, so night vision turns it dim red. */
   .skeleton {
-    background: linear-gradient(90deg, var(--color-panel-2), var(--color-line-soft), var(--color-panel-2));
-    background-size: 200% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-panel-2);
     border-radius: 8px;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--color-line-soft), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s ease-in-out infinite;
   }
 }
 
 @keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
+  to { transform: translateX(100%); }
 }
 
 /* 16px inputs on touch devices stop iOS Safari zooming the page on focus. */
@@ -715,7 +725,8 @@ details[open] > .disclosure-summary .disclosure-chevron {
   .disclosure-chevron {
     transition: none;
   }
-  .skeleton { animation: none; }
+  /* A still placeholder: no sheen at all. */
+  .skeleton::after { animation: none; display: none; }
   .btn:active:not(:disabled),
   .press:active {
     transform: none;

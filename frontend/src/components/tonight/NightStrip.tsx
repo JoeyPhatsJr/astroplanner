@@ -3,6 +3,7 @@ import type { ForecastPayload, HourlyRow, NightClear, NightSummary } from "../..
 import { forecastGap } from "../../lib/forecastGap";
 import { formatDuration, formatTime, localHour } from "../../lib/time";
 import { useElementWidth } from "../../lib/useElementWidth";
+import { Skeleton, SkeletonText } from "../ui/States";
 
 const HOUR = 3600_000;
 const QUARTER = 900_000;
@@ -23,6 +24,28 @@ interface Props {
 const ms = (iso: string | null | undefined) => (iso ? new Date(iso).getTime() : null);
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const num = (v: number | null) => (v === null ? null : Math.round(v));
+
+/**
+ * The strip while the night is computed: the sky bar at the strip's height (shorter under NARROW px of width,
+ * as the real one), the axis row and the tip line below it.
+ */
+export function NightStripSkeleton() {
+  return (
+    <div aria-hidden className="@container">
+      <div style={{ paddingTop: LABEL_H }}>
+        <Skeleton className="h-[104px] rounded-[10px] @max-[480px]:h-[78px]" />
+      </div>
+      <div className="flex items-end justify-between px-1" style={{ height: MOON_GAP + MOON_H + 1 + AXIS_H }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className={`h-2.5 w-8 rounded-[3px] ${i > 3 ? "@max-[480px]:hidden" : ""}`} />
+        ))}
+      </div>
+      <div className="mt-2 min-h-[18px] text-label">
+        <SkeletonText className="w-56 max-w-full" />
+      </div>
+    </div>
+  );
+}
 
 /** Hour-by-hour dusk-to-dawn strip: sky bands, forecast cloud cells, clear run, best window, Moon band. */
 export function NightStrip({ night, forecast, clear, bestWindow, tz }: Props) {

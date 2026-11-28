@@ -12,7 +12,7 @@ import {
 import { qk, useLocations, useSessions } from "../api/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { markSignedOutIf401 } from "../api/queryClient";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { batch, classifyFile, readExifSlice, readFitsHeader } from "../lib/headerSlice";
 import { clearImportStash, setImportStash, takeImportStash } from "../lib/importStash";
 import { mergeGroups } from "../lib/importMerge";
@@ -405,7 +405,26 @@ export function AstroLogImportPage() {
           {images > 0 ? imagesNote(images) : ""}
         </EmptyState>
       )}
-      {!review && progress && <Skeleton className="h-24" label="Preparing the review" />}
+      {/* Where the review will appear. Silent: the progress line above already says what is happening. */}
+      {!review && progress && (
+        <div aria-hidden className="flex flex-col gap-5">
+          <SkeletonText className="w-28 text-2xl font-semibold" />
+          <div className="panel grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            {[0, 1].map((i) => (
+              <div key={i} className="flex flex-col gap-1">
+                <SkeletonText className="w-2/5 text-sm" />
+                <Skeleton className="h-[2.4rem] w-full" />
+                <SkeletonText className="w-3/4 text-xs" />
+              </div>
+            ))}
+          </div>
+          <div className="panel flex flex-col gap-2 p-5">
+            {[0, 1, 2].map((i) => (
+              <SkeletonText key={i} className={`text-sm ${i === 2 ? "w-1/2" : "w-full"}`} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {review && (
         <section className="flex flex-col gap-5" aria-labelledby="review-h">

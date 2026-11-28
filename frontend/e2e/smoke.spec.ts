@@ -304,16 +304,25 @@ test("Night vision: the location and date popups show only red", async ({ page }
 
 test("Themed select works from the keyboard", async ({ page }) => {
   await page.goto("/explore");
+  // Let the page settle first: the target list arriving re-renders Explore, which used to race the key presses
+  // (an intermittent failure on CI and under load).
+  await page.waitForLoadState("networkidle");
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveText(/All types/);
   await type.focus();
-  await page.keyboard.press("ArrowDown"); // opens
-  await expect(page.getByRole("listbox")).toBeVisible();
-  await page.keyboard.press("ArrowDown"); // highlights the next option
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("listbox")).toHaveCount(0);
   await expect(type).toBeFocused();
-  await expect(type).not.toHaveText(/All types/);
+  await page.keyboard.press("ArrowDown"); // opens
+  const listbox = page.getByRole("listbox");
+  await expect(listbox).toBeVisible();
+  await expect(listbox.locator("[data-highlighted]")).toHaveCount(1); // open and ready for the keyboard
+  await page.keyboard.press("ArrowDown"); // highlights the next option
+  const next = listbox.locator("[data-highlighted]");
+  await expect(next).not.toHaveText(/All types/);
+  const choice = ((await next.textContent()) ?? "").trim();
+  await page.keyboard.press("Enter");
+  await expect(listbox).toHaveCount(0);
+  await expect(type).toBeFocused();
+  await expect(type).toContainText(choice);
 });
 
 test("Variable Hunter route has no fake controls", async ({ page }) => {

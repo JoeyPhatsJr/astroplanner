@@ -1,6 +1,7 @@
 import { FileUp } from "lucide-react";
 import { useRef } from "react";
 import { useUploadStack, type ComparisonStack, type StackSide } from "../../api/processing";
+import { PendingNote } from "../ui/States";
 
 /** Adds (or replaces) the developer's Siril stack. The file is measured in memory by the local backend and not kept. */
 export function StackUpload({
@@ -53,11 +54,7 @@ export function StackUpload({
           The stack is measured on this computer&apos;s AstroPlanner backend and is not kept; only the numbers and a small preview are saved.
         </p>
       )}
-      {upload.isPending && (
-        <p role="status" className="text-sm text-ink-2">
-          Measuring the stack…
-        </p>
-      )}
+      {upload.isPending && <PendingNote>Measuring the stack…</PendingNote>}
       {error && (
         <div role="alert" className="rounded-lg border border-warn/40 bg-warn/5 px-3.5 py-2.5 text-sm leading-relaxed text-ink-2">
           {error}

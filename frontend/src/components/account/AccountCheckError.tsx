@@ -85,6 +85,10 @@ export function AccountCheckNote({ id, check, className = "" }: { id: string; ch
         <RotateCw className="size-4" aria-hidden />
         Try again
       </button>
+      {/* While asking again the button keeps its name and focus and looks pressed-out; this says why. */}
+      <span role="status" className="text-xs text-muted">
+        {check.retrying ? "Checking…" : ""}
+      </span>
     </div>
   );
 }

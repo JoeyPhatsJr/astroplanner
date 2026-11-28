@@ -107,6 +107,8 @@ test("the app shell footer sits clear of the phone tab bar and fits narrow phone
     await page.goto("/settings");
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Terms", exact: true })).toBeVisible();
+    // Wait for every loading area to finish: content replacing its skeleton grows the page and moves the footer.
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `/settings at ${size.width}px`).toBeLessThanOrEqual(0);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

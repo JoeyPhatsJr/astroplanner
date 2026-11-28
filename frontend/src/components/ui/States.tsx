@@ -1,8 +1,63 @@
 import { AlertTriangle, RotateCw } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
-export function Skeleton({ className = "", label = "Loading" }: { className?: string; label?: string }) {
-  return <div className={`skeleton ${className}`} role="status" aria-label={label} />;
+/**
+ * One placeholder block. Decorative only: put the blocks of a loading area inside one <LoadingRegion>, which
+ * tells screen readers what is loading, so they hear it once and not once per grey bar.
+ */
+export function Skeleton({ className = "", style }: { className?: string; style?: CSSProperties }) {
+  return <div aria-hidden className={`skeleton ${className}`} style={style} />;
+}
+
+/**
+ * A placeholder for one line of text. Give it the same text class as the line it stands in for (text-sm,
+ * text-xl…): the box is exactly one line-height tall and the bar about cap height, so the real text swaps in
+ * without moving anything. Set the width on it (w-1/2, w-40…).
+ */
+export function SkeletonText({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`flex h-[1lh] items-center ${className}`}>
+      <span className="skeleton block h-[0.62em] w-full rounded-[4px]" />
+    </span>
+  );
+}
+
+/**
+ * A loading area: aria-busy over the shaped placeholders (which stay silent), and one role="status" saying what
+ * is loading ("Loading targets"), so a screen reader hears it once and not once per grey bar. The status holds
+ * only that sentence: a real link drawn inside the area (a back link) is not read out as part of it. The whole
+ * area is removed when the content arrives.
+ */
+export function LoadingRegion({
+  label,
+  className = "",
+  children,
+}: {
+  label: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div aria-busy="true" className={className}>
+      <span role="status" aria-label={label} className="sr-only">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Work in progress with no measurable progress (measuring a stack, reading a folder): the sentence that says so,
+ * announced, over a thin shimmering bar. Imports that can count use a real <progress> instead.
+ */
+export function PendingNote({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div role="status" className={`flex max-w-sm flex-col gap-1.5 ${className}`}>
+      <p className="text-sm text-ink-2">{children}</p>
+      <Skeleton className="h-1.5 w-full rounded-full" />
+    </div>
+  );
 }
 
 /**

@@ -2,13 +2,27 @@ import { Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useVariables, type VariableListItem } from "../api/variables";
 import { TonightWindow } from "../components/variables/TonightWindow";
-import { EmptyState, ErrorState, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Skeleton, SkeletonText } from "../components/ui/States";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useDocTitle } from "../lib/useDocTitle";
 
 export function vsxRange(v: VariableListItem["vsx"]): string {
   if (v.max_mag === null || v.min_mag === null) return "range not listed";
   return `range ${v.max_mag}–${v.min_mag}${v.band ? ` ${v.band}` : ""} (VSX)`;
+}
+
+/** A star card still loading: name and type badge, constellation and range, tonight's window. */
+function StarCardSkeleton() {
+  return (
+    <div aria-hidden className="panel flex flex-col gap-2 p-4">
+      <span className="flex items-center justify-between gap-2">
+        <SkeletonText className="w-2/5 text-xl font-semibold" />
+        <Skeleton className="h-[1.15rem] w-24 rounded-full" />
+      </span>
+      <SkeletonText className="w-3/5 text-sm" />
+      <SkeletonText className="w-4/5 text-sm" />
+    </div>
+  );
 }
 
 export function VariableHunterPage() {
@@ -21,11 +35,11 @@ export function VariableHunterPage() {
         subtitle="A short, curated list of variable stars that a Seestar can follow. Tonight's windows are calculated for your saved location."
       />
       {q.isLoading ? (
-        <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
+        <LoadingRegion label="Loading variable stars…" className="grid gap-3 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-36" />
+            <StarCardSkeleton key={i} />
           ))}
-        </div>
+        </LoadingRegion>
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} title="Couldn't load the variable stars" />
       ) : !q.data || q.data.stars.length === 0 ? (
