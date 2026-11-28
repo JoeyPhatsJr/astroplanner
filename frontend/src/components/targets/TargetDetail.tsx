@@ -69,7 +69,10 @@ export function TargetDetail({ targetId, onClose, onReopen }: DetailProps) {
             "Target"
           )}
         </h2>
-        {!t && q.isLoading && <Skeleton className="h-9 w-[8.5rem] max-sm:order-last max-sm:w-full" />}
+        {/* Where Add (inline) or, signed out on a phone, the full-width sign-in link will be. */}
+        {!t && q.isLoading && (
+          <Skeleton className={active.auth === "signedOut" ? "h-11 w-[13.5rem] max-sm:order-last max-sm:w-full" : "h-9 w-[9.5rem]"} />
+        )}
         {t && active.auth === "signedOut" && v?.can_observe ? (
           // On phones the longer sign-in label takes its own row under the name, so the name never collapses.
           <Link ref={signInRef} to={loginHref(loc.pathname + loc.search)} className="btn btn-primary min-h-11 max-sm:order-last max-sm:w-full">
