@@ -17,8 +17,8 @@ import { ConfirmProvider } from "../ui/ConfirmDialog";
 import { MissionCard } from "../variables/MissionCard";
 
 // The strip and score have their own tests; here only the plan prompts matter.
-vi.mock("../tonight/NightStrip", () => ({ NightStrip: () => <div data-testid="strip" /> }));
-vi.mock("../tonight/ScoreHero", () => ({ ScoreHero: () => <div data-testid="score" /> }));
+vi.mock("../tonight/NightStrip", () => ({ NightStrip: () => <div data-testid="strip" />, NightStripSkeleton: () => null }));
+vi.mock("../tonight/ScoreHero", () => ({ ScoreHero: () => <div data-testid="score" />, ScoreHeroSkeleton: () => null }));
 vi.mock("../charts/LazyCharts", () => ({ AltitudeChart: () => <div data-testid="altitude-chart" /> }));
 
 const GATE = "Your nights live in your account.";
@@ -206,6 +206,8 @@ describe("the account check fails (backend down or reloading)", () => {
     expect(retry).toHaveAccessibleName("Try again");
     expect(retry).toHaveAttribute("aria-disabled", "true");
     expect(retry).toHaveFocus();
+    // No spinning icon: a still button and a "Checking…" status beside it.
+    expect(within(retry.parentElement!).getByRole("status")).toHaveTextContent("Checking…");
     await user.click(retry);
     expect(meCalls()).toHaveLength(2);
     expect(urls.filter(owned)).toEqual([]);

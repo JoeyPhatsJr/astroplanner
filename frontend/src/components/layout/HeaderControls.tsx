@@ -10,6 +10,7 @@ import { usePrefs } from "../../state/prefs";
 import { Overlay, SheetTop } from "../ui/Overlay";
 import { Select } from "../ui/Select";
 import { NightPicker } from "../ui/NightPicker";
+import { SkeletonText } from "../ui/States";
 
 export function HeaderControls() {
   const { prefs, update } = usePrefs();
@@ -47,6 +48,7 @@ export function HeaderControls() {
 
   if (phone) {
     const chipText = location ? `${location.label} · ${eq?.name ?? "No equipment"}` : "No location";
+    const chipLoading = !location && locations.isLoading;
     return (
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         <button
@@ -56,7 +58,14 @@ export function HeaderControls() {
           aria-expanded={sheetOpen}
           onClick={() => setSheetOpen(true)}
         >
-          <span className="truncate text-sm">{chipText}</span>
+          {chipLoading ? (
+            <span className="min-w-0 flex-1 text-sm">
+              <span className="sr-only">Loading places…</span>
+              <SkeletonText className="w-3/4" />
+            </span>
+          ) : (
+            <span className="truncate text-sm">{chipText}</span>
+          )}
           <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
         {nightVision}
@@ -99,6 +108,20 @@ export function HeaderControls() {
   );
 }
 
+/**
+ * A picker whose options are still loading: a pill the picker's size, named for screen readers ("Loading
+ * places"). The real select replaces it in place once the list arrives.
+ */
+function PickerSkeleton({ label, stacked, width }: { label: string; stacked: boolean; width: string }) {
+  // Inline: the header select's 35 px. Stacked in the phone sheet: its taller py-2.5 field with 16 px text.
+  const size = stacked ? "h-[2.875rem] w-full" : `h-[2.1875rem] ${width}`;
+  return (
+    <span role="status" aria-label={label} className={`skeleton block min-w-0 shrink rounded-lg ${size}`}>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 /** Location, equipment and night controls; inline in the header, or stacked with visible labels in the phone sheet. */
 function Controls({ stacked = false }: { stacked?: boolean }) {
   const { prefs, update } = usePrefs();
@@ -128,19 +151,32 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
     <>
       <div className={fieldWrap}>
         {!stacked && <MapPin className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />}
-        <label htmlFor="hdr-location" className={labelClass}>
-          Observing location
-        </label>
-        <Select
-          id="hdr-location"
-          className={`${fieldClass} ${stacked ? "" : "max-w-[14rem]"}`}
-          value={location?.id ?? ""}
-          options={locationOptions}
-          placeholder={locations.isLoading ? "Loading…" : "No locations"}
-          disabled={!locationOptions.length}
-          describedBy={guestInUse ? "hdr-guest-note" : undefined}
-          onChange={(id) => update({ locationId: id, nightDate: null })}
-        />
+        {locations.isLoading && !locationOptions.length ? (
+          <>
+            {stacked && (
+              <span className="label" aria-hidden>
+                Observing location
+              </span>
+            )}
+            <PickerSkeleton label="Loading places…" stacked={stacked} width="w-[13.375rem]" />
+          </>
+        ) : (
+          <>
+            <label htmlFor="hdr-location" className={labelClass}>
+              Observing location
+            </label>
+            <Select
+              id="hdr-location"
+              className={`${fieldClass} ${stacked ? "" : "max-w-[14rem]"}`}
+              value={location?.id ?? ""}
+              options={locationOptions}
+              placeholder="No locations"
+              disabled={!locationOptions.length}
+              describedBy={guestInUse ? "hdr-guest-note" : undefined}
+              onChange={(id) => update({ locationId: id, nightDate: null })}
+            />
+          </>
+        )}
         {guestInUse && (
           <span id="hdr-guest-note" className={stacked ? "mt-1.5 text-xs text-muted" : "sr-only"}>
             Saved in this browser only
@@ -166,17 +202,30 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
 
       <div className={fieldWrap}>
         {!stacked && <Telescope className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />}
-        <label htmlFor="hdr-equipment" className={labelClass}>
-          Equipment profile
-        </label>
-        <Select
-          id="hdr-equipment"
-          className={`${fieldClass} ${stacked ? "" : "max-w-[13rem]"}`}
-          value={eq?.id ?? ""}
-          options={(equipment.data ?? []).map((x) => ({ value: x.id, label: x.name }))}
-          disabled={!equipment.data?.length}
-          onChange={(id) => update({ equipmentId: id })}
-        />
+        {equipment.isLoading ? (
+          <>
+            {stacked && (
+              <span className="label" aria-hidden>
+                Equipment profile
+              </span>
+            )}
+            <PickerSkeleton label="Loading equipment profiles…" stacked={stacked} width="w-[11.875rem]" />
+          </>
+        ) : (
+          <>
+            <label htmlFor="hdr-equipment" className={labelClass}>
+              Equipment profile
+            </label>
+            <Select
+              id="hdr-equipment"
+              className={`${fieldClass} ${stacked ? "" : "max-w-[13rem]"}`}
+              value={eq?.id ?? ""}
+              options={(equipment.data ?? []).map((x) => ({ value: x.id, label: x.name }))}
+              disabled={!equipment.data?.length}
+              onChange={(id) => update({ equipmentId: id })}
+            />
+          </>
+        )}
       </div>
 
       {nightDate && location && (

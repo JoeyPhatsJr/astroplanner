@@ -4,13 +4,13 @@ import { Link } from "react-router-dom";
 import { useCurrentEquipment, useCurrentLocation, useNightDate, useRecommendations, useTonight } from "../api/hooks";
 import type { Category, TonightResponse } from "../api/types";
 import { SessionPlanPanel } from "../components/session/SessionPlanPanel";
-import { TargetCard } from "../components/targets/TargetCard";
+import { TargetCard, TargetCardSkeleton } from "../components/targets/TargetCard";
 import { TargetDetail } from "../components/targets/TargetDetail";
 import { TargetFilters } from "../components/targets/TargetFilters";
-import { FactsRow, ForecastMeta } from "../components/tonight/Conditions";
-import { NightStrip } from "../components/tonight/NightStrip";
-import { ScoreHero } from "../components/tonight/ScoreHero";
-import { EmptyState, ErrorState, Notice, Skeleton, SlowLoadHint } from "../components/ui/States";
+import { FactsRow, FactsRowSkeleton, ForecastMeta, ForecastMetaSkeleton } from "../components/tonight/Conditions";
+import { NightStrip, NightStripSkeleton } from "../components/tonight/NightStrip";
+import { ScoreHero, ScoreHeroSkeleton } from "../components/tonight/ScoreHero";
+import { EmptyState, ErrorState, LoadingRegion, Notice, SkeletonText, SlowLoadHint } from "../components/ui/States";
 import { formatLatLon } from "../lib/format";
 import { forecastReason } from "../lib/forecastGap";
 import { darkForecastGaps, nightHeadline } from "../lib/nightHeadline";
@@ -35,16 +35,18 @@ export function TonightPage() {
   const active = useActiveSession();
   const equipment = useCurrentEquipment();
 
-  if (locLoading) return <PageSkeleton />;
   if (locError) return <ErrorState error={locError} onRetry={refetch} title="Couldn't load your locations" />;
-  if (!location)
+  if (!locLoading && !location)
     return (
       <EmptyState icon={<MapPin className="size-6" />} title="Add an observing location" action={<Link to="/settings" className="btn btn-primary">Add a location</Link>}>
         Everything on this page is computed for a specific place and time. Search for a city or enter coordinates in Settings.
       </EmptyState>
     );
 
-  const tz = location.timezone;
+  // While the place loads, the page keeps its loaded layout: header, conditions and target cards are skeletons
+  // where they will be, and the targets heading, filters and session plan are already the real ones (they need
+  // no place), so nothing remounts or moves when the place arrives.
+  const tz = location?.timezone ?? "UTC";
   const data = tonight.data;
   const results = recs.data?.results ?? [];
   const shown = (observableOnly ? results.filter((r) => r.visibility.can_observe) : results).slice(0, TOP_N);
@@ -57,13 +59,17 @@ export function TonightPage() {
       <PageHeader
         title={nightPageTitle(nightDate, isAuto)}
         subtitle={
-          <>
-            {location.label}
-            <span className="text-muted tabular-nums"> · {formatLatLon(location.latitude_deg, location.longitude_deg)}</span>
-          </>
+          location ? (
+            <>
+              {location.label}
+              <span className="text-muted tabular-nums"> · {formatLatLon(location.latitude_deg, location.longitude_deg)}</span>
+            </>
+          ) : (
+            <SkeletonText className="w-72 max-w-full" />
+          )
         }
         notice={
-          location.is_sample ? (
+          location?.is_sample ? (
             <>
               This is a sample location.{" "}
               <Link to="/settings" className="text-ice hover:underline">
@@ -75,7 +81,14 @@ export function TonightPage() {
         }
       />
 
-      {tonight.isLoading && <PageSkeleton />}
+      {(locLoading || tonight.isLoading) && (
+        <>
+          <LoadingRegion label={locLoading ? "Loading tonight…" : "Computing tonight…"}>
+            <TonightPanelsSkeleton />
+          </LoadingRegion>
+          <SlowLoadHint />
+        </>
+      )}
       {tonight.error && <ErrorState error={tonight.error} onRetry={() => tonight.refetch()} title="Couldn't compute tonight" />}
 
       {data && (
@@ -107,10 +120,20 @@ export function TonightPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px]">
         <section className="flex min-w-0 flex-col gap-4" aria-labelledby="targets-heading">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            {/* While the note loads this block takes the row, as the loaded note does (its text fills it). */}
+            <div className={locLoading || recs.isLoading ? "w-full" : undefined}>
               <h2 id="targets-heading" className="font-semibold text-2xl">
                 Best targets tonight
               </h2>
+              {(locLoading || recs.isLoading) && (
+                // The count and ranking note: two lines on a wide screen, four on a phone.
+                <div className="text-sm">
+                  <SkeletonText className="w-full" />
+                  <SkeletonText className="w-full md:hidden" />
+                  <SkeletonText className="w-full md:hidden" />
+                  <SkeletonText className="w-1/2" />
+                </div>
+              )}
               {recs.data && (
                 <p className="text-sm text-muted">
                   {recs.data.observable_count} of {results.length} catalog targets clear {prefs.minAltitudeDeg}° during darkness. Ranked by a heuristic recommendation score.
@@ -123,13 +146,7 @@ export function TonightPage() {
             <TargetFilters idPrefix="tn" category={category} onCategory={setCategory} observableOnly={observableOnly} onObservableOnly={setObservableOnly} />
           </div>
           {active.error && <Notice tone="warn">{active.error}</Notice>}
-          {recs.isLoading && (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-36" />
-              ))}
-            </div>
-          )}
+          {(locLoading || recs.isLoading) && <TargetGridSkeleton />}
           {recs.error && <ErrorState error={recs.error} onRetry={() => recs.refetch()} />}
           {recs.data && recs.data.weather_status !== "ok" && (
             <Notice tone="warn">Scores below leave the weather out until a forecast is available.</Notice>
@@ -219,11 +236,35 @@ export function TonightPanels({ data, tz, fetching }: { data: TonightResponse; t
   );
 }
 
-function PageSkeleton() {
+/** The conditions panel while the night is computed: the same grid, with ScoreHero, strip and facts skeletons. */
+function TonightPanelsSkeleton() {
   return (
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-[420px]" label="Loading tonight" />
-      <SlowLoadHint />
+    <div aria-hidden className="panel grid grid-cols-1 gap-5 p-5 md:p-6 lg:grid-cols-[minmax(260px,320px)_1fr] lg:grid-rows-[auto_1fr]">
+      <div className="min-w-0 lg:row-span-2">
+        <ScoreHeroSkeleton />
+      </div>
+      <div className="min-w-0 self-start lg:col-start-2">
+        <NightStripSkeleton />
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 self-start border-t border-line-soft pt-4 lg:col-start-2">
+        <FactsRowSkeleton />
+        <div className="text-label">
+          <SkeletonText className="w-3/4 max-md:w-full" />
+          <SkeletonText className="w-1/3 md:hidden" />
+        </div>
+        <ForecastMetaSkeleton />
+      </div>
     </div>
+  );
+}
+
+/** Six target cards in the recommendations grid (the first rows a screen shows). */
+function TargetGridSkeleton() {
+  return (
+    <LoadingRegion label="Loading tonight's targets…" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TargetCardSkeleton key={i} />
+      ))}
+    </LoadingRegion>
   );
 }

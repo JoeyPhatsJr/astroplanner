@@ -2,6 +2,7 @@ import { FolderOpen, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { useUploadFolder } from "../../api/processing";
 import { readNightFolder, type FolderRun, type NightFolder } from "../../lib/nightFolder";
+import { PendingNote } from "../ui/States";
 
 const LABEL = "Choose the night folder (the one containing lights/)";
 
@@ -96,11 +97,7 @@ export function FolderPicker({ runId, hasReport, onSelectionCleared }: { runId: 
       <p className="text-xs text-muted">
         Only Siril&apos;s .seq and conversion text files are read, in your browser. Your light frames are never opened, and no pixels leave your computer.
       </p>
-      {busy && (
-        <p role="status" className="text-sm text-ink-2">
-          {reading ? "Reading the folder…" : "Building the night report…"}
-        </p>
-      )}
+      {busy && <PendingNote>{reading ? "Reading the folder…" : "Building the night report…"}</PendingNote>}
       {pending && (
         <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-3">
           <legend id="coach-which" className="px-1 text-sm font-medium text-ink">

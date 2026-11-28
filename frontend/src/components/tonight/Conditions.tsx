@@ -1,6 +1,7 @@
 import type { ForecastPayload, NightSummary } from "../../api/types";
 import { forecastGap } from "../../lib/forecastGap";
 import { formatAge, formatDateTime, formatDuration, formatTime, tzAbbrev } from "../../lib/time";
+import { SkeletonText } from "../ui/States";
 
 function darkHourly(forecast: ForecastPayload, night: NightSummary) {
   const spans = night.dark_intervals.map((d) => [new Date(d.start_utc).getTime(), new Date(d.end_utc).getTime()] as const);
@@ -67,6 +68,41 @@ export function FactsRow({ night, forecast }: { night: NightSummary; forecast: F
         }
       />
     </dl>
+  );
+}
+
+/** FactsRow while the night is computed: four label, value and note stacks in the same grid. */
+export function FactsRowSkeleton() {
+  return (
+    <div aria-hidden className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="min-w-0">
+          <SkeletonText className="w-2/3 text-label" />
+          <SkeletonText className="w-1/2 text-lg font-semibold" />
+          <SkeletonText className="w-4/5 text-label" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * ForecastMeta while the forecast loads: the source note (two lines on a wide panel, three on a phone), then the
+ * retrieval time and lead (one line, two on a phone).
+ */
+export function ForecastMetaSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-1 text-xs">
+      <div>
+        <SkeletonText className="w-full" />
+        <SkeletonText className="w-full md:hidden" />
+        <SkeletonText className="w-1/3" />
+      </div>
+      <div>
+        <SkeletonText className="w-full md:hidden" />
+        <SkeletonText className="w-2/3" />
+      </div>
+    </div>
   );
 }
 

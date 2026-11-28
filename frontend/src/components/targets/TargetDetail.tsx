@@ -12,7 +12,7 @@ import { AccountCheckNote, useAccountCheckRetry } from "../account/AccountCheckE
 import { HistoryBadge } from "../astrolog/HistoryBadge";
 import { SegmentedScoreBar, ScoreBreakdown } from "../tonight/ScoreHero";
 import { Overlay, SheetTop } from "../ui/Overlay";
-import { ErrorState, Notice, Skeleton } from "../ui/States";
+import { ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../ui/States";
 import { FramingDiagram, framingNote } from "./FramingDiagram";
 import { ScoreChip } from "./TargetCard";
 import { SkyThumb } from "./SkyThumb";
@@ -58,8 +58,21 @@ export function TargetDetail({ targetId, onClose, onReopen }: DetailProps) {
       <SheetTop className="border-b border-line-soft">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5">
         <h2 ref={titleRef} tabIndex={-1} id="target-detail-title" className="min-w-0 flex-1 truncate font-semibold text-xl">
-          {t ? t.name : "Target"}
+          {t ? (
+            t.name
+          ) : q.isLoading ? (
+            <>
+              <span className="sr-only">Target</span>
+              <SkeletonText className="w-48 max-w-full" />
+            </>
+          ) : (
+            "Target"
+          )}
         </h2>
+        {/* Where Add (inline) or, signed out on a phone, the full-width sign-in link will be. */}
+        {!t && q.isLoading && (
+          <Skeleton className={active.auth === "signedOut" ? "h-11 w-[13.5rem] max-sm:order-last max-sm:w-full" : "h-9 w-[9.5rem]"} />
+        )}
         {t && active.auth === "signedOut" && v?.can_observe ? (
           // On phones the longer sign-in label takes its own row under the name, so the name never collapses.
           <Link ref={signInRef} to={loginHref(loc.pathname + loc.search)} className="btn btn-primary min-h-11 max-sm:order-last max-sm:w-full">
@@ -89,13 +102,7 @@ export function TargetDetail({ targetId, onClose, onReopen }: DetailProps) {
 
       <div className="flex flex-col gap-5 p-5">
         {active.error && <Notice tone="warn">{active.error}</Notice>}
-        {q.isLoading && (
-          <>
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-[240px] w-full" />
-            <Skeleton className="h-32 w-full" />
-          </>
-        )}
+        {q.isLoading && <TargetDetailSkeleton />}
         {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
         {data && t && v && (
           <>
@@ -197,6 +204,49 @@ export function TargetDetail({ targetId, onClose, onReopen }: DetailProps) {
         )}
       </div>
     </Overlay>
+  );
+}
+
+/**
+ * The drawer body while a target's night is computed, in the loaded order: designation and score, the picture
+ * and framing squares, the status box, the altitude chart, then the facts grid.
+ */
+function TargetDetailSkeleton() {
+  return (
+    <LoadingRegion label="Loading target details…" className="flex flex-col gap-5">
+      <div aria-hidden className="flex items-start gap-4">
+        <div className="flex-1">
+          <SkeletonText className="w-3/5 text-sm" />
+          <SkeletonText className="mt-1 w-2/5 text-xs" />
+        </div>
+        <SkeletonText className="w-10 text-2xl" />
+      </div>
+      <div aria-hidden className="flex flex-wrap gap-3">
+        <Skeleton className="size-[168px] rounded-[10px]" />
+        <Skeleton className="size-[168px] rounded-[10px]" />
+      </div>
+      <div aria-hidden className="rounded-lg border border-line-soft px-3.5 py-2.5 text-sm">
+        <SkeletonText className="w-1/3 font-semibold" />
+        <SkeletonText className="mt-0.5 w-4/5" />
+        <SkeletonText className="mt-0.5 w-3/5" />
+      </div>
+      <div aria-hidden>
+        <Skeleton className="h-[240px] w-full rounded-lg" />
+        <div className="mt-2 flex gap-x-4 text-xs">
+          {["w-20", "w-14", "w-16", "w-24"].map((w) => (
+            <SkeletonText key={w} className={w} />
+          ))}
+        </div>
+      </div>
+      <div aria-hidden className="grid grid-cols-2 gap-x-5 gap-y-3 text-sm sm:grid-cols-3">
+        {Array.from({ length: 9 }).map((_, i) => (
+          <div key={i}>
+            <SkeletonText className="w-3/5 text-xs" />
+            <SkeletonText className="mt-0.5 w-4/5" />
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
   );
 }
 

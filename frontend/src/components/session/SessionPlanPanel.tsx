@@ -5,7 +5,7 @@ import { loginHref } from "../../lib/returnTo";
 import { nightLabel } from "../../lib/time";
 import { useActiveSession } from "../../state/activeSession";
 import { AccountCheckError } from "../account/AccountCheckError";
-import { ErrorState, Notice, Skeleton } from "../ui/States";
+import { ErrorState, LoadingRegion, Notice, SkeletonText, Skeleton } from "../ui/States";
 import { SessionTargetList } from "./SessionTargetList";
 
 export function SessionPlanPanel() {
@@ -27,7 +27,7 @@ export function SessionPlanPanel() {
           </Link>
         )}
       </div>
-      {auth === "loading" && <Skeleton className="h-24 w-full" />}
+      {auth === "loading" && <SessionPlanSkeleton label="Checking your account…" />}
       {auth === "error" && <AccountCheckError />}
       {auth === "signedOut" && (
         <div className="flex flex-col items-start gap-3 text-sm text-ink-2">
@@ -39,7 +39,7 @@ export function SessionPlanPanel() {
         </div>
       )}
       {auth === "signedIn" && error && <Notice tone="warn">{error}</Notice>}
-      {auth === "signedIn" && sessionsQuery.isLoading && <Skeleton className="h-24 w-full" />}
+      {auth === "signedIn" && sessionsQuery.isLoading && <SessionPlanSkeleton label="Loading your session plan…" />}
       {auth === "signedIn" && sessionsQuery.error && <ErrorState error={sessionsQuery.error} onRetry={() => sessionsQuery.refetch()} />}
       {auth === "signedIn" && !sessionsQuery.isLoading && !sessionsQuery.error && (
         <>
@@ -71,5 +71,21 @@ export function SessionPlanPanel() {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * The panel's body while the account or the plan loads. Sized like its most common answers (signed out: a line
+ * and Sign in to plan; no plan yet: a line or two), so the panel barely changes height when one arrives.
+ */
+function SessionPlanSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingRegion label={label} className="flex flex-col items-start gap-3">
+      <div aria-hidden className="w-full text-sm">
+        <SkeletonText className="w-11/12" />
+        <SkeletonText className="w-2/3" />
+      </div>
+      <Skeleton className="h-11 w-36" />
+    </LoadingRegion>
   );
 }

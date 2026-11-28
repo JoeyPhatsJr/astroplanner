@@ -2,6 +2,31 @@
 
 _Last updated: 2026-11-28 · Phase plan and process: see [ROADMAP.md](ROADMAP.md)_
 
+## Polish: skeleton loaders instead of spinners (branch `skeletons-app`, 2026-11-28)
+
+- **Primitives (`components/ui/States.tsx`):** `Skeleton` bars are silent (`aria-hidden`); `LoadingRegion` gives a
+  loading area one named `role="status"` plus `aria-busy`; `SkeletonText` is one line-height (`1lh`) tall in the
+  text size it replaces; `PendingNote` is a status sentence over a thin shimmer bar for work with no countable
+  progress. `PageHeaderSkeleton` mirrors `PageHeader`. The shimmer is a `::after` moved with `transform` (was a
+  `background-position` sweep that repainted every frame); reduced motion removes it; palette variables keep it
+  dim red in night vision.
+- **Shaped skeletons:** Tonight (score hero, night strip, facts, forecast note, `TargetCardSkeleton`s; title,
+  targets heading, filters and session plan stay real and mounted), Explore rows, target sheet, Settings, Variable
+  Hunter and star page, nights list and night, library tiles, library target, processing coach, import review,
+  charts, route-level `PageLoading`, header pickers (picker-sized pills), place search results.
+- **No spinners:** the account-check retry icon no longer rotates; a "Checking…" status sits beside the button,
+  which keeps its name, focus and `aria-disabled`. "Saving…"/"Signing in…" button labels are unchanged.
+- **Measured (Playwright, held API responses, new account on the sample place):** Tonight's "Best targets
+  tonight" heading moves 1 px on desktop (668 → 667) and 16 px on a Pixel 7 (the forecast note wraps differently);
+  Explore's list and rows match to the pixel on both; header pickers match on desktop (214 × 35, 190 × 35);
+  Settings' "Data sources" heading moves 10 px (desktop) and 24 px (phone). Card and row heights still depend on
+  content (cautions, two-line names), and a sample-place notice or weather-unavailable state changes heights.
+- **Tests:** Vitest `components/ui/skeletons.test.tsx` (one named status per area, silent bars, Tonight keeps its
+  real title/heading/filters/plan while loading, Explore row outlines, header picker pills) and a "Checking…"
+  assertion in `gates.test.tsx`; Playwright `e2e/skeletons.spec.ts` (Tonight skeleton then content, no spinning
+  animation, no sideways scroll at 320 px while loading, reduced motion has no sheen, night vision bars are red).
+- **Exact next step:** review and merge the PR; then a dark-room look at the skeleton contrast on a phone.
+
 ## Site: full footer and an About page (branch `footer-about`, 2026-11-28)
 
 - **Footer:** the site footer (homescreen and site pages) now has the logo and wordmark linking home, the tagline,

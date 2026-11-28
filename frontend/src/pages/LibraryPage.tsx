@@ -2,8 +2,8 @@ import { Images, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAstroLogLibrary } from "../api/astrolog";
-import { TargetTile } from "../components/astrolog/TargetTile";
-import { EmptyState, ErrorState, Skeleton } from "../components/ui/States";
+import { TargetTile, TargetTileSkeleton } from "../components/astrolog/TargetTile";
+import { EmptyState, ErrorState, LoadingRegion, Skeleton } from "../components/ui/States";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useDocTitle } from "../lib/useDocTitle";
 
@@ -37,11 +37,21 @@ export function LibraryPage() {
       />
 
       {lib.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-44" />
-          ))}
-        </div>
+        <LoadingRegion label="Loading your library…" className="flex flex-col gap-5">
+          <div aria-hidden className="flex gap-2">
+            {["w-12", "w-20", "w-24"].map((w) => (
+              <Skeleton key={w} className={`h-9 ${w}`} />
+            ))}
+          </div>
+          <ul aria-hidden className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+            {/* One desktop row: enough to read as a library, not so much that an empty one collapses far. */}
+            {Array.from({ length: 4 }).map((_, i) => (
+              <li key={i} className="contents">
+                <TargetTileSkeleton />
+              </li>
+            ))}
+          </ul>
+        </LoadingRegion>
       ) : lib.error ? (
         <ErrorState error={lib.error} onRetry={() => lib.refetch()} title="Couldn't load your library" />
       ) : rows.length === 0 ? (
