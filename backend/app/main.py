@@ -20,7 +20,7 @@ from .accounts.routes import router as auth_router
 from .accounts.throttle import Throttle
 from .api import router
 from .astrolog.routes import open_router as astrolog_open_router, router as astrolog_router
-from .astrolog.previews import MAX_PIXELS
+from .astrolog.previews import MAX_DECODE_BYTES, MAX_PIXELS
 from .astrolog.storage import Storage, StorageError, storage_from_env
 from .processing.routes import router as processing_router
 from .variables.routes import router as variables_router
@@ -59,6 +59,18 @@ def max_pixels_from_env(default: int = MAX_PIXELS, var: str = "ASTROPLANNER_MAX_
         return default
     return int(mp * 1_000_000) if 0 < mp * 1_000_000 <= default else default
 
+
+def max_decode_bytes_from_env(default: int = MAX_DECODE_BYTES) -> int:
+    """ASTROPLANNER_MAX_DECODE_MB: pixel data a picture may decode to, checked from its header (a small compressed
+    TIFF, FITS or PNG can decode to hundreds of MB). Can only lower the default."""
+    raw = os.environ.get("ASTROPLANNER_MAX_DECODE_MB", "").strip()
+    try:
+        mb = float(raw)
+    except ValueError:
+        return default
+    n = int(mb * 1024 * 1024)
+    return n if 0 < n <= default else default
+
 # Every state-changing /api/ request must carry this header. A cross-site form cannot set it, and with
 # SameSite=Lax cookies that blocks cross-site requests made with the user's session.
 CSRF_HEADER, CSRF_VALUE = "X-Requested-With", "AstroPlanner"
@@ -86,6 +98,7 @@ def create_app(db: Database | None = None, weather: OpenMeteoProvider | None = N
     app.state.max_upload_bytes = max_upload_bytes if max_upload_bytes is not None else max_upload_bytes_from_env()
     app.state.max_pixels = max_pixels_from_env()  # stacks: measured at full resolution
     app.state.max_preview_pixels = max_pixels_from_env(var="ASTROPLANNER_MAX_PREVIEW_MEGAPIXELS")  # pictures
+    app.state.max_decode_bytes = max_decode_bytes_from_env()  # pictures: decoded pixel data, from the header
     app.state.clock = clock or _utc_now
     app.state.login_throttle = Throttle(app.state.clock)
     app.state.signup_throttle = Throttle(app.state.clock)
