@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
+import { PageHeaderSkeleton } from "./PageHeader";
+import { LoadingRegion, Skeleton } from "./States";
 
-/** Page-shaped skeleton, shown only if the route takes longer than 200 ms so quick loads never flash. */
+/**
+ * Route-level skeleton (code still downloading, or the account check before AstroLog): a page heading and a
+ * panel, the shape every app page starts with. Drawn only if the wait passes 200 ms, so quick loads never flash.
+ */
 export function PageLoading() {
   const [late, setLate] = useState(false);
   useEffect(() => {
@@ -8,19 +13,17 @@ export function PageLoading() {
     return () => window.clearTimeout(t);
   }, []);
   return (
-    <div role="status" aria-label="Loading page" className="mx-auto mt-6 flex max-w-[1120px] flex-col gap-4">
-      <span className="sr-only">Loading…</span>
+    <LoadingRegion label="Loading page" className="page-wide flex flex-col gap-5">
       {late && (
-        <div aria-hidden className="page-loading flex flex-col gap-4">
-          <div className="skeleton h-9 w-1/3" />
-          <div className="skeleton h-4 w-2/3" />
-          <div className="skeleton h-40 w-full" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="skeleton h-28" />
-            <div className="skeleton h-28" />
+        <div className="page-loading flex flex-col gap-5">
+          <PageHeaderSkeleton titleWidth="w-56" subtitle={["w-96"]} />
+          <Skeleton className="h-48 w-full rounded-xl" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Skeleton className="h-28 rounded-xl" />
+            <Skeleton className="h-28 rounded-xl" />
           </div>
         </div>
       )}
-    </div>
+    </LoadingRegion>
   );
 }
