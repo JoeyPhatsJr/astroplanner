@@ -37,7 +37,7 @@ export function AstroLogPage() {
 /** The nights list in outline: its heading (the subtitle is fixed text), then three night rows. */
 function SessionListSkeleton() {
   return (
-    <LoadingRegion label="Loading nights" className="page-reading flex flex-col gap-5">
+    <LoadingRegion label="Loading nights…" className="page-reading flex flex-col gap-5">
       <PageHeader title="Nights" subtitle="Every night you planned or imported, newest first." back={{ to: "/astrolog", label: "Library" }} />
       <ul aria-hidden className="flex flex-col gap-2">
         {[0, 1, 2].map((i) => (
@@ -58,7 +58,7 @@ function SessionListSkeleton() {
 /** One night in outline: heading with its actions, the Details form, then the targets panel. */
 function SessionDetailSkeleton() {
   return (
-    <LoadingRegion label="Loading night" className="page-reading flex flex-col gap-5">
+    <LoadingRegion label="Loading night…" className="page-reading flex flex-col gap-5">
       <PageHeaderSkeleton back={{ to: "/astrolog/nights", label: "All nights" }} titleWidth="w-72" subtitle={["w-60"]} actions={<Skeleton className="h-9 w-24" />} />
       <div aria-hidden className="panel flex flex-col gap-4 p-5">
         <SkeletonText className="w-20 text-xl font-semibold" />

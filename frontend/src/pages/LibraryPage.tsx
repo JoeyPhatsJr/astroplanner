@@ -37,7 +37,7 @@ export function LibraryPage() {
       />
 
       {lib.isLoading ? (
-        <LoadingRegion label="Loading your library" className="flex flex-col gap-5">
+        <LoadingRegion label="Loading your library…" className="flex flex-col gap-5">
           <div aria-hidden className="flex gap-2">
             {["w-12", "w-20", "w-24"].map((w) => (
               <Skeleton key={w} className={`h-9 ${w}`} />

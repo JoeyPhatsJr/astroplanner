@@ -62,7 +62,7 @@ export function ProcessingCoachPage() {
 /** The coach in outline: heading, the ten-step rail (a row on narrow screens) and the step panel. */
 function CoachSkeleton() {
   return (
-    <LoadingRegion label="Loading the coach" className="page-wide flex flex-col gap-4">
+    <LoadingRegion label="Loading the coach…" className="page-wide flex flex-col gap-4">
       <PageHeaderSkeleton titleWidth="w-72" subtitle={["w-56", "w-72"]} />
       <div aria-hidden className="flex flex-col gap-4 min-[720px]:flex-row min-[720px]:items-start">
         <div className="flex gap-1.5 overflow-hidden pb-1 min-[720px]:w-56 min-[720px]:shrink-0 min-[720px]:flex-col min-[720px]:pb-0">

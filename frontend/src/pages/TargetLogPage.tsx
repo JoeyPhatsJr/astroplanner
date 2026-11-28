@@ -34,7 +34,7 @@ export function TargetLogPage() {
  */
 function TargetLogSkeleton() {
   return (
-    <LoadingRegion label="Loading target" className="page-wide flex flex-col gap-5">
+    <LoadingRegion label="Loading target…" className="page-wide flex flex-col gap-5">
       <PageHeaderSkeleton back={{ to: "/astrolog", label: "Library" }} titleWidth="w-60" subtitle={["w-20"]} />
       <div aria-hidden className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">

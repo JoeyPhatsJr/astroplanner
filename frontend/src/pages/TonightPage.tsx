@@ -83,7 +83,7 @@ export function TonightPage() {
 
       {(locLoading || tonight.isLoading) && (
         <>
-          <LoadingRegion label={locLoading ? "Loading tonight" : "Computing tonight"}>
+          <LoadingRegion label={locLoading ? "Loading tonight…" : "Computing tonight…"}>
             <TonightPanelsSkeleton />
           </LoadingRegion>
           <SlowLoadHint />
@@ -261,7 +261,7 @@ function TonightPanelsSkeleton() {
 /** Six target cards in the recommendations grid (the first rows a screen shows). */
 function TargetGridSkeleton() {
   return (
-    <LoadingRegion label="Loading tonight's targets" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <LoadingRegion label="Loading tonight's targets…" className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {Array.from({ length: 6 }).map((_, i) => (
         <TargetCardSkeleton key={i} />
       ))}

@@ -27,7 +27,7 @@ export function SessionPlanPanel() {
           </Link>
         )}
       </div>
-      {auth === "loading" && <SessionPlanSkeleton label="Checking your account" />}
+      {auth === "loading" && <SessionPlanSkeleton label="Checking your account…" />}
       {auth === "error" && <AccountCheckError />}
       {auth === "signedOut" && (
         <div className="flex flex-col items-start gap-3 text-sm text-ink-2">
@@ -39,7 +39,7 @@ export function SessionPlanPanel() {
         </div>
       )}
       {auth === "signedIn" && error && <Notice tone="warn">{error}</Notice>}
-      {auth === "signedIn" && sessionsQuery.isLoading && <SessionPlanSkeleton label="Loading your session plan" />}
+      {auth === "signedIn" && sessionsQuery.isLoading && <SessionPlanSkeleton label="Loading your session plan…" />}
       {auth === "signedIn" && sessionsQuery.error && <ErrorState error={sessionsQuery.error} onRetry={() => sessionsQuery.refetch()} />}
       {auth === "signedIn" && !sessionsQuery.isLoading && !sessionsQuery.error && (
         <>

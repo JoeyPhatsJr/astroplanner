@@ -114,7 +114,7 @@ function LocationsSection() {
       {del.error && <Notice tone="warn">{errMsg(del.error)}</Notice>}
       {saveGuest.error && <Notice tone="warn">Couldn’t save the place to your account: {errMsg(saveGuest.error)}</Notice>}
       {q.isLoading && (
-        <LoadingRegion label="Loading your locations">
+        <LoadingRegion label="Loading your locations…">
           <ul aria-hidden className="flex flex-col gap-2">
             {/* One row: a new account starts with the sample place alone. */}
             <li className="panel flex flex-wrap items-center gap-3 px-4 py-3">
@@ -505,7 +505,7 @@ function EquipmentSection() {
       {editing !== null && canEdit && <EquipmentForm initial={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
       {(dup.error || del.error) && <Notice tone="warn">{errMsg(dup.error ?? del.error)}</Notice>}
       {q.isLoading && (
-        <LoadingRegion label="Loading equipment profiles" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <LoadingRegion label="Loading equipment profiles…" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {/* One card: the verified Seestar S30 preset is the profile every account starts with. */}
           <div aria-hidden className="panel flex flex-col gap-3 p-4">
             <div className="flex items-start gap-2">
@@ -789,7 +789,7 @@ function AboutSection() {
         Data sources
       </h2>
       {q.isLoading && (
-        <LoadingRegion label="Loading data sources">
+        <LoadingRegion label="Loading data sources…">
           <div aria-hidden className="panel flex flex-col gap-4 p-5">
             <ul className="flex flex-col gap-2.5 text-sm">
               {/* The six sources the API lists today, the last with its acknowledgment line. */}

@@ -9,7 +9,7 @@ const FramesChartImpl = lazy(() => import("./FramesChart").then((m) => ({ defaul
 /** While the chart code downloads: the plot area at the chart's own height, and the altitude chart's legend line. */
 function AltitudeChartSkeleton() {
   return (
-    <LoadingRegion label="Loading altitude chart">
+    <LoadingRegion label="Loading altitude chart…">
       <Skeleton className="h-[240px] w-full rounded-lg" />
       <div aria-hidden className="mt-2 flex gap-x-4 text-xs">
         {["w-20", "w-14", "w-16", "w-24"].map((w) => (
@@ -22,7 +22,7 @@ function AltitudeChartSkeleton() {
 
 function FramesChartSkeleton() {
   return (
-    <LoadingRegion label="Loading frames chart">
+    <LoadingRegion label="Loading frames chart…">
       <Skeleton className="h-[200px] w-full rounded-lg md:h-[220px]" />
     </LoadingRegion>
   );

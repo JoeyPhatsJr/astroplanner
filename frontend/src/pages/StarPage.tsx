@@ -36,7 +36,7 @@ export function StarPage() {
 /** The star page in outline: heading with the Add pill, the summary rows, then the two mission cards. */
 function StarSkeleton() {
   return (
-    <LoadingRegion label="Loading star" className="page-wide flex flex-col gap-5">
+    <LoadingRegion label="Loading star…" className="page-wide flex flex-col gap-5">
       <PageHeaderSkeleton
         back={{ to: "/variables", label: "Variable Hunter" }}
         titleWidth="w-56"

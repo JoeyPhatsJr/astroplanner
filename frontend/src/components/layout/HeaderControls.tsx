@@ -60,7 +60,7 @@ export function HeaderControls() {
         >
           {chipLoading ? (
             <span className="min-w-0 flex-1 text-sm">
-              <span className="sr-only">Loading places</span>
+              <span className="sr-only">Loading places…</span>
               <SkeletonText className="w-3/4" />
             </span>
           ) : (
@@ -158,7 +158,7 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
                 Observing location
               </span>
             )}
-            <PickerSkeleton label="Loading places" stacked={stacked} width="w-[13.375rem]" />
+            <PickerSkeleton label="Loading places…" stacked={stacked} width="w-[13.375rem]" />
           </>
         ) : (
           <>
@@ -209,7 +209,7 @@ function Controls({ stacked = false }: { stacked?: boolean }) {
                 Equipment profile
               </span>
             )}
-            <PickerSkeleton label="Loading equipment profiles" stacked={stacked} width="w-[11.875rem]" />
+            <PickerSkeleton label="Loading equipment profiles…" stacked={stacked} width="w-[11.875rem]" />
           </>
         ) : (
           <>

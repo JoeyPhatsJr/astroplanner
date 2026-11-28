@@ -13,7 +13,7 @@ export function PageLoading() {
     return () => window.clearTimeout(t);
   }, []);
   return (
-    <LoadingRegion label="Loading page" className="page-wide flex flex-col gap-5">
+    <LoadingRegion label="Loading page…" className="page-wide flex flex-col gap-5">
       {late && (
         <div className="page-loading flex flex-col gap-5">
           <PageHeaderSkeleton titleWidth="w-56" subtitle={["w-96"]} />

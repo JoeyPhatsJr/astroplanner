@@ -213,7 +213,7 @@ export function TargetDetail({ targetId, onClose, onReopen }: DetailProps) {
  */
 function TargetDetailSkeleton() {
   return (
-    <LoadingRegion label="Loading target details" className="flex flex-col gap-5">
+    <LoadingRegion label="Loading target details…" className="flex flex-col gap-5">
       <div aria-hidden className="flex items-start gap-4">
         <div className="flex-1">
           <SkeletonText className="w-3/5 text-sm" />

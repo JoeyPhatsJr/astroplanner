@@ -26,7 +26,7 @@ export function TonightWindow({ slug, plain = false, bare = false }: { slug: str
   if (q.isLoading)
     return (
       <span className="block text-sm">
-        <span className="sr-only">Loading tonight&apos;s window</span>
+        <span className="sr-only">Loading tonight&apos;s window…</span>
         <SkeletonText className="w-56 max-w-full" />
       </span>
     );

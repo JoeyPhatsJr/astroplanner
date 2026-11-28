@@ -24,8 +24,8 @@ test("Tonight: the conditions and targets load as skeletons in the page's own la
   const releaseRecs = hold(page, /\/api\/recommendations\?/);
   await page.goto("/tonight");
 
-  const conditions = page.getByRole("status", { name: "Computing tonight" });
-  const cards = page.getByRole("status", { name: "Loading tonight's targets" });
+  const conditions = page.getByRole("status", { name: "Computing tonight…" });
+  const cards = page.getByRole("status", { name: "Loading tonight's targets…" });
   await expect(conditions).toBeAttached();
   await expect(cards).toBeAttached();
   // The title, the targets heading and the filters are real while the numbers load.
@@ -51,9 +51,9 @@ test("Tonight: the conditions and targets load as skeletons in the page's own la
 test("skeletons fit a 320 px screen (no sideways scroll while loading)", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const [path, pattern, status] of [
-    ["/tonight", /\/api\/(tonight|recommendations)\?/, "Computing tonight"],
-    ["/explore", /\/api\/recommendations\?/, "Loading targets"],
-    ["/settings", /\/api\/(equipment|about)$/, "Loading equipment profiles"],
+    ["/tonight", /\/api\/(tonight|recommendations)\?/, "Computing tonight…"],
+    ["/explore", /\/api\/recommendations\?/, "Loading targets…"],
+    ["/settings", /\/api\/(equipment|about)$/, "Loading equipment profiles…"],
   ] as const) {
     await page.unrouteAll({ behavior: "ignoreErrors" });
     hold(page, pattern);
@@ -68,7 +68,7 @@ test("reduced motion: skeletons hold still (no sheen)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   hold(page, /\/api\/tonight\?/);
   await page.goto("/tonight");
-  await expect(page.getByRole("status", { name: "Computing tonight" })).toBeAttached();
+  await expect(page.getByRole("status", { name: "Computing tonight…" })).toBeAttached();
   const sheen = await page
     .locator(".skeleton")
     .first()
@@ -88,7 +88,7 @@ test("night vision: skeletons are drawn from the red palette", async ({ page }) 
   hold(page, /\/api\/tonight\?/);
   await page.goto("/tonight");
   await expect(page.locator("html")).toHaveAttribute("data-vision", "night");
-  await expect(page.getByRole("status", { name: "Computing tonight" })).toBeAttached();
+  await expect(page.getByRole("status", { name: "Computing tonight…" })).toBeAttached();
   const [r, g, b] = await page
     .locator(".skeleton")
     .first()

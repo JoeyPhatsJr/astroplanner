@@ -106,7 +106,7 @@ export function ExplorePage() {
       {recs.data && recs.data.weather_status !== "ok" && <Notice tone="warn">Scores leave the weather out: {weatherReason(recs.data.weather_message)}</Notice>}
       {recs.isLoading && (
         <>
-          <LoadingRegion label="Loading targets">
+          <LoadingRegion label="Loading targets…">
             <ul aria-hidden className="panel divide-y divide-line-soft overflow-hidden">
               {Array.from({ length: 8 }).map((_, i) => (
                 <RowSkeleton key={i} />

@@ -35,7 +35,7 @@ export function VariableHunterPage() {
         subtitle="A short, curated list of variable stars that a Seestar can follow. Tonight's windows are calculated for your saved location."
       />
       {q.isLoading ? (
-        <LoadingRegion label="Loading variable stars" className="grid gap-3 md:grid-cols-2">
+        <LoadingRegion label="Loading variable stars…" className="grid gap-3 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <StarCardSkeleton key={i} />
           ))}

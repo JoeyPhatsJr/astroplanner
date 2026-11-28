@@ -74,14 +74,14 @@ function expectSilentBars(container: HTMLElement) {
 describe("skeleton primitives", () => {
   it("LoadingRegion is one named status over silent bars, and marks its area busy", () => {
     const { container } = render(
-      <LoadingRegion label="Loading targets">
+      <LoadingRegion label="Loading targets…">
         <Skeleton className="h-9" />
         <SkeletonText className="w-1/2 text-sm" />
         <Skeleton className="h-9" />
       </LoadingRegion>,
     );
     expect(screen.getAllByRole("status")).toHaveLength(1);
-    expect(screen.getByRole("status", { name: "Loading targets" })).toHaveTextContent("Loading targets");
+    expect(screen.getByRole("status", { name: "Loading targets…" })).toHaveTextContent("Loading targets…");
     expect(container.firstElementChild).toHaveAttribute("aria-busy", "true");
     expectSilentBars(container);
   });
@@ -110,8 +110,8 @@ describe("Tonight while loading", () => {
     expect(screen.getByRole("heading", { name: "Best targets tonight" })).toBeInTheDocument();
     expect(screen.getByLabelText("Type")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Session plan" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Loading tonight" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Loading tonight's targets" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading tonight…" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading tonight's targets…" })).toBeInTheDocument();
     // two areas, each speaking once: the conditions and the target cards
     expect(screen.getAllByRole("status")).toHaveLength(2);
     expect(screen.queryByText(/Add an observing location/)).toBeNull();
@@ -122,8 +122,8 @@ describe("Tonight while loading", () => {
     m.tonightLoading = true;
     m.recsLoading = true;
     const { container } = wrap(<TonightPage />, "/tonight");
-    expect(screen.getByRole("status", { name: "Computing tonight" })).toBeInTheDocument();
-    const cards = screen.getByRole("status", { name: "Loading tonight's targets" }).parentElement!;
+    expect(screen.getByRole("status", { name: "Computing tonight…" })).toBeInTheDocument();
+    const cards = screen.getByRole("status", { name: "Loading tonight's targets…" }).parentElement!;
     expect(cards.querySelectorAll(":scope > .panel")).toHaveLength(6);
     expectSilentBars(container);
   });
@@ -133,7 +133,7 @@ describe("Explore while loading", () => {
   it("draws the target list as one panel of row outlines, under one status", () => {
     m.recsLoading = true;
     const { container } = wrap(<ExplorePage />, "/explore");
-    const status = screen.getByRole("status", { name: "Loading targets" });
+    const status = screen.getByRole("status", { name: "Loading targets…" });
     const list = status.parentElement!.querySelector("ul.panel")!;
     expect(list).not.toBeNull();
     expect(list.querySelectorAll(":scope > li")).toHaveLength(8);
@@ -147,15 +147,15 @@ describe("Header pickers while their lists load", () => {
     m.locationsLoading = true;
     m.equipmentLoading = true;
     wrap(<HeaderControls />);
-    expect(screen.getByRole("status", { name: "Loading places" })).toHaveClass("skeleton");
-    expect(screen.getByRole("status", { name: "Loading equipment profiles" })).toHaveClass("skeleton");
+    expect(screen.getByRole("status", { name: "Loading places…" })).toHaveClass("skeleton");
+    expect(screen.getByRole("status", { name: "Loading equipment profiles…" })).toHaveClass("skeleton");
     expect(screen.queryByText("Loading…")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("swaps the pill for the real select once the places arrive", () => {
     wrap(<HeaderControls />);
-    expect(screen.queryByRole("status", { name: "Loading places" })).toBeNull();
+    expect(screen.queryByRole("status", { name: "Loading places…" })).toBeNull();
     expect(screen.getByLabelText("Observing location")).toBeInTheDocument();
     expect(within(document.body).getByLabelText("Equipment profile")).toBeInTheDocument();
   });
