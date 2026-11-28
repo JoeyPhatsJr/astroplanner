@@ -9,6 +9,7 @@ import { markSignedOutIf401 } from "../../api/queryClient";
 import type { GeocodeResult } from "../../api/types";
 import { GUEST_ID } from "../../lib/guestPlace";
 import { GeoNamesCredit } from "../ui/GeoNamesCredit";
+import { Skeleton, SkeletonText } from "../ui/States";
 import { findMatchingLocation } from "../../lib/locationMatch";
 import type { PrefillLocationState } from "../../pages/SettingsPage";
 import { usePrefs } from "../../state/prefs";
@@ -134,7 +135,21 @@ export function CitySearch() {
           <p className="text-center text-muted">Opens Tonight for your location. No account needed.</p>
         )}
         {state.kind === "tooShort" && <p className="text-center text-warn">Type at least two letters of a place name.</p>}
-        {state.kind === "searching" && <p className="text-center text-muted">Searching places…</p>}
+        {state.kind === "searching" && (
+          // The results list in outline. This box is already the live region, so the sentence stays (for screen
+          // readers) and the rows are silent.
+          <>
+            <p className="sr-only">Searching places…</p>
+            <div aria-hidden className="panel overflow-hidden">
+              {["w-2/5", "w-1/2", "w-1/3"].map((w) => (
+                <div key={w} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0">
+                  <Skeleton className="size-4 shrink-0 rounded-[4px]" />
+                  <SkeletonText className={w} />
+                </div>
+              ))}
+            </div>
+          </>
+        )}
         {state.kind === "saving" && <p className="text-center text-muted">Opening Tonight for {state.label}…</p>}
         {state.kind === "error" && (
           <p className="text-center text-warn">

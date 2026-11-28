@@ -596,19 +596,7 @@
 .acct-check-retry[aria-disabled="true"]:active {
   transform: none;
 }
-.acct-check-retry[aria-disabled="true"] svg {
-  animation: acct-check-spin 1s linear infinite;
-}
-@keyframes acct-check-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .acct-check-retry[aria-disabled="true"] svg {
-    animation: none;
-  }
-}
+/* No spinning icon: the dimmed button and the "Checking…" note beside it say the check is in flight. */
 
 .acct-dialog {
   padding: 1.5rem;
