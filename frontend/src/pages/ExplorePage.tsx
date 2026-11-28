@@ -8,7 +8,7 @@ import { HistoryBadge } from "../components/astrolog/HistoryBadge";
 import { ScoreChip } from "../components/targets/TargetCard";
 import { TargetDetail } from "../components/targets/TargetDetail";
 import { TargetFilters } from "../components/targets/TargetFilters";
-import { EmptyState, ErrorState, Notice, Skeleton, SlowLoadHint } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText, SlowLoadHint } from "../components/ui/States";
 import { weatherReason } from "../lib/forecastGap";
 import { formatDeg, formatSize } from "../lib/format";
 import { formatTime } from "../lib/time";
@@ -68,7 +68,15 @@ export function ExplorePage() {
           // Nothing matches: the empty state below says so, and "0 of 0 matching targets" would only repeat it.
           recs.data && results.length === 0 ? undefined : (
             <>
-              {recs.data ? `${recs.data.observable_count} of ${results.length} matching targets` : "Targets"} are observable for the selected night above {prefs.minAltitudeDeg}°. Every target
+              {recs.data ? (
+                `${recs.data.observable_count} of ${results.length} matching targets`
+              ) : (
+                // The count's place held at about its width, so the sentence wraps the same when it arrives.
+                <>
+                  <span aria-hidden className="skeleton inline-block h-[0.62em] w-[3.75rem] rounded-[4px] align-baseline" /> matching targets
+                </>
+              )}{" "}
+              are observable for the selected night above {prefs.minAltitudeDeg}°. Every target
               shows why it is or isn’t.
             </>
           )
@@ -97,12 +105,16 @@ export function ExplorePage() {
 
       {recs.data && recs.data.weather_status !== "ok" && <Notice tone="warn">Scores leave the weather out: {weatherReason(recs.data.weather_message)}</Notice>}
       {recs.isLoading && (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-16" />
-          ))}
+        <>
+          <LoadingRegion label="Loading targets…">
+            <ul aria-hidden className="panel divide-y divide-line-soft overflow-hidden">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <RowSkeleton key={i} />
+              ))}
+            </ul>
+          </LoadingRegion>
           <SlowLoadHint />
-        </div>
+        </>
       )}
       {recs.error && <ErrorState error={recs.error} onRetry={() => recs.refetch()} />}
       {recs.data && results.length === 0 && (
@@ -129,6 +141,23 @@ export function ExplorePage() {
       )}
       <TargetDetail targetId={openId} onClose={() => setOpen(null)} onReopen={setOpen} />
     </div>
+  );
+}
+
+/** A Row still loading: name and catalog line, the window line, the sparkline (md and up) and the score. */
+function RowSkeleton() {
+  return (
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,2.2fr)_auto_auto]">
+      <span className="min-w-0">
+        <SkeletonText className="w-2/5 font-medium" />
+        <SkeletonText className="w-4/5 text-xs" />
+      </span>
+      <SkeletonText className="order-3 col-span-2 w-3/5 text-xs md:order-none md:col-span-1" />
+      <Skeleton className="hidden h-7 w-[100px] rounded-[4px] md:block" />
+      <span className="flex w-14 justify-end">
+        <SkeletonText className="w-9 text-2xl" />
+      </span>
+    </li>
   );
 }
 

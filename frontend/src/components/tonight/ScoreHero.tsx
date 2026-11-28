@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import type { ScoreComponent, TonightScore } from "../../api/types";
 import { formatPoints } from "../../lib/format";
 import { formatDuration, formatTime, tzAbbrev } from "../../lib/time";
-import { BasisBadge } from "../ui/States";
+import { BasisBadge, SkeletonText } from "../ui/States";
 
 const SEGMENT_COLORS: Record<string, string> = {
   cloud: "var(--color-seg-1)",
@@ -56,6 +56,26 @@ export function ScoreBreakdown({ components }: { components: ScoreComponent[] })
         </li>
       ))}
     </ul>
+  );
+}
+
+/** ScoreHero while the night is computed: the big number, its window line, the headline and "Why this score". */
+export function ScoreHeroSkeleton() {
+  return (
+    <div aria-hidden className="flex min-w-0 flex-col gap-4">
+      <div>
+        <SkeletonText className="w-36 text-score" />
+        <SkeletonText className="mt-2 w-60 max-w-full text-sm" />
+      </div>
+      <div>
+        <SkeletonText className="w-3/4 text-base" />
+        <SkeletonText className="w-full text-sm leading-relaxed" />
+        <SkeletonText className="w-5/6 text-sm leading-relaxed" />
+      </div>
+      <div className="flex min-h-11 items-center py-2.5">
+        <SkeletonText className="w-28 text-sm" />
+      </div>
+    </div>
   );
 }
 

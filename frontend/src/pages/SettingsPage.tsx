@@ -10,7 +10,7 @@ import { guestLocation, isGuestId, serverLocationId } from "../lib/guestPlace";
 import type { EquipmentInput, EquipmentProfile, FovDefinition, GeocodeResult, LocationInput, ObservingLocation } from "../api/types";
 import { MIN_ALT_OPTIONS } from "../components/targets/TargetFilters";
 import { useConfirm } from "../components/ui/ConfirmDialog";
-import { EmptyState, ErrorState, Notice, Skeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, LoadingRegion, Notice, Skeleton, SkeletonText } from "../components/ui/States";
 import { formatLatLon } from "../lib/format";
 import { loginHref } from "../lib/returnTo";
 import { usePrefs } from "../state/prefs";
@@ -113,7 +113,21 @@ function LocationsSection() {
       )}
       {del.error && <Notice tone="warn">{errMsg(del.error)}</Notice>}
       {saveGuest.error && <Notice tone="warn">Couldn’t save the place to your account: {errMsg(saveGuest.error)}</Notice>}
-      {q.isLoading && <Skeleton className="h-20" />}
+      {q.isLoading && (
+        <LoadingRegion label="Loading your locations…">
+          <ul aria-hidden className="flex flex-col gap-2">
+            {/* One row: a new account starts with the sample place alone. */}
+            <li className="panel flex flex-wrap items-center gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <SkeletonText className="w-56 max-w-full font-medium" />
+                <SkeletonText className="w-72 max-w-full text-xs" />
+                <SkeletonText className="w-1/3 text-xs sm:hidden" />
+              </div>
+              <Skeleton className="h-[1.15rem] w-14 rounded-full" />
+            </li>
+          </ul>
+        </LoadingRegion>
+      )}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.length === 0 && !guest && editing === null && (
         <EmptyState icon={<MapPin className="size-6" />} title="No locations yet">
@@ -490,7 +504,45 @@ function EquipmentSection() {
       </div>
       {editing !== null && canEdit && <EquipmentForm initial={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
       {(dup.error || del.error) && <Notice tone="warn">{errMsg(dup.error ?? del.error)}</Notice>}
-      {q.isLoading && <Skeleton className="h-40" />}
+      {q.isLoading && (
+        <LoadingRegion label="Loading equipment profiles…" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {/* One card: the verified Seestar S30 preset is the profile every account starts with. */}
+          <div aria-hidden className="panel flex flex-col gap-3 p-4">
+            <div className="flex items-start gap-2">
+              <div className="flex-1">
+                <SkeletonText className="w-1/2 font-medium" />
+                <SkeletonText className="w-1/3 text-xs" />
+              </div>
+              <Skeleton className="h-[1.15rem] w-32 rounded-full" />
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+              {Array.from({ length: 7 }).map((_, j) => (
+                <div key={j}>
+                  <SkeletonText className="w-1/2 text-xs" />
+                  <SkeletonText className="w-3/4" />
+                  {/* The mount's value is a sentence that wraps to three lines. */}
+                  {j === 6 && (
+                    <>
+                      <SkeletonText className="w-3/4" />
+                      <SkeletonText className="w-1/2" />
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="text-xs leading-relaxed">
+              {/* The preset's note: five lines on a wide card, eight on a phone. */}
+              {["w-full", "w-full", "w-full", "w-full sm:hidden", "w-full sm:hidden", "w-full sm:hidden", "w-11/12", "w-1/4"].map((w, j) => (
+                <SkeletonText key={j} className={w} />
+              ))}
+            </div>
+            <div className="mt-auto flex gap-2">
+              <Skeleton className="h-9 w-14" />
+              <Skeleton className="h-9 w-44" />
+            </div>
+          </div>
+        </LoadingRegion>
+      )}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {q.data?.map((eq) => (
@@ -736,7 +788,26 @@ function AboutSection() {
       <h2 id="set-about" className="font-semibold text-2xl">
         Data sources
       </h2>
-      {q.isLoading && <Skeleton className="h-32" />}
+      {q.isLoading && (
+        <LoadingRegion label="Loading data sources…">
+          <div aria-hidden className="panel flex flex-col gap-4 p-5">
+            <ul className="flex flex-col gap-2.5 text-sm">
+              {/* The six sources the API lists today, the last with its acknowledgment line. */}
+              {["w-3/5", "w-1/2", "w-2/5", "w-2/5", "w-2/5", "w-full"].map((w, i) => (
+                <li key={i}>
+                  <SkeletonText className={w} />
+                  <SkeletonText className="w-1/4 text-xs" />
+                  {i === 5 && <SkeletonText className="mt-1.5 w-40 text-xs" />}
+                </li>
+              ))}
+            </ul>
+            <div className="text-xs">
+              <SkeletonText className="w-full" />
+              <SkeletonText className="w-2/3" />
+            </div>
+          </div>
+        </LoadingRegion>
+      )}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && (
         <div className="panel flex flex-col gap-4 p-5">

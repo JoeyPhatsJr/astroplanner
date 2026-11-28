@@ -3,6 +3,7 @@ import { FileUp } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useUploadFinalImage } from "../../api/astrolog";
 import { qk } from "../../api/hooks";
+import { PendingNote } from "../ui/States";
 import {
   usePatchRun,
   useUploadPicture,
@@ -62,11 +63,7 @@ function FilePick({
           <FileUp className="size-4" aria-hidden /> {label}
         </label>
       </div>
-      {pending && (
-        <p role="status" className="text-sm text-ink-2">
-          {pendingText}
-        </p>
-      )}
+      {pending && <PendingNote>{pendingText}</PendingNote>}
       {error ? (
         <div role="alert" className="rounded-lg border border-warn/40 bg-warn/5 px-3.5 py-2.5 text-sm leading-relaxed text-ink-2">
           {message(error)}
